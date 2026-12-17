@@ -1,0 +1,694 @@
+/* =====================================================
+   PORTAFOLIO · IZASKUN MERINO
+   Índice:
+   1. Variables y reset
+   2. Utilidades y accesibilidad
+   3. Barra de progreso
+   4. Cabecera y navegación
+   5. Secciones y botones
+   6. Hero
+   7. Rejilla y tarjetas
+   8. Pestañas de trabajos
+   9. Sobre mí y herramientas
+   10. Contacto
+   11. Pie de página
+   12. Vista individual (modal)
+   13. Movimiento reducido
+   ===================================================== */
+
+
+/* ---------- 1. VARIABLES Y RESET ---------- */
+:root {
+  /* Colores */
+  --bg: #131313;            /* fondo principal */
+  --text: #ffffff;          /* texto principal */
+  --muted: #d6d6d6;         /* texto secundario (contraste AA sobre --bg) */
+  --accent: #034AB3;        /* cabecera, pie, botones */
+  --accent-hover: #0558CC;
+  --accent-light: #84D6FF;  /* enlaces sobre fondo oscuro, foco, barras */
+  --surface: #1e1e1e;       /* fondo de tarjetas */
+
+  /* Tipografías (Google Fonts, con alternativa por si no cargan) */
+  --font-head: 'Syne Tactile', system-ui, sans-serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+
+  /* Medidas */
+  --radius: 16px;
+  --header-h: 4.5rem;
+  --ease: 0.35s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem); /* para que la cabecera no tape los títulos */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Scroll suave solo si la persona no prefiere menos movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* Evita el scroll de la página con el modal abierto */
+body:has(dialog[open]) { overflow: hidden; }
+
+img, video { display: block; max-width: 100%; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+/* Syne Tactile solo tiene un peso: evitamos la negrita simulada */
+h1, h2 { font-family: var(--font-head); font-weight: 400; line-height: 1.1; }
+
+a { color: var(--accent-light); }
+a:hover { text-decoration-thickness: 2px; }
+
+button { font: inherit; color: inherit; }
+
+/* Anillo de foco visible para teclado */
+:focus-visible {
+  outline: 3px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
+
+/* ---------- 2. UTILIDADES Y ACCESIBILIDAD ---------- */
+.container {
+  width: min(1200px, 100% - 3rem);
+  margin-inline: auto;
+}
+
+/* Texto solo para lectores de pantalla */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem; top: -4rem;
+  z-index: 200;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  color: #000;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.skip-link:focus { top: 1rem; }
+
+.noscript { padding-block: 2rem; }
+
+
+/* ---------- 3. BARRA DE PROGRESO ---------- */
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 4px;
+  z-index: 100;
+  pointer-events: none;
+}
+.progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, #034AB3, #84D6FF);
+  transform: scaleX(0);          /* script.js cambia este valor de 0 a 1 */
+  transform-origin: left center;
+}
+
+
+/* ---------- 4. CABECERA Y NAVEGACIÓN ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--accent);
+  color: #fff;
+}
+
+.site-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-h);
+}
+
+/* Nombre grande (Syne Tactile) */
+.brand {
+  font-family: var(--font-head);
+  font-size: clamp(1.9rem, 5vw, 2.9rem);
+  line-height: 1.2;
+  color: #fff;
+  text-decoration: none;
+  padding-block: 0.35rem;
+}
+
+/* Botón hamburguesa */
+.nav-toggle {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 48px; height: 48px;
+  padding: 0 11px;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.nav-toggle__line {
+  display: block;
+  height: 3px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform var(--ease), opacity var(--ease);
+}
+/* Las tres rayas se convierten en una X al abrir */
+.nav-toggle[aria-expanded="true"] .nav-toggle__line:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__line:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__line:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+/* Menú móvil: se despliega animando la altura (0fr → 1fr) */
+.nav {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--ease);
+}
+.nav.is-open { grid-template-rows: 1fr; }
+
+.nav__list {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;                         /* cerrado: sus enlaces no reciben foco */
+  transition: visibility 0s linear 0.35s;     /* se oculta al terminar la animación */
+}
+.nav.is-open .nav__list {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.nav__link {
+  display: block;
+  padding: 0.85rem 0.25rem;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+.nav__link:hover { text-decoration: underline; text-underline-offset: 6px; }
+.nav__link.is-active { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+.nav li:last-child .nav__link { border-bottom: 0; }
+
+/* Escritorio y tablet grande: menú horizontal */
+@media (min-width: 768px) {
+  .nav-toggle { display: none; }
+  .nav { flex-basis: auto; display: block; }
+  .nav__list {
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 3rem);
+    overflow: visible;
+    visibility: visible;
+  }
+  .nav__link { padding: 0.4rem 0; border-bottom: 0; }
+}
+
+
+/* ---------- 5. SECCIONES Y BOTONES ---------- */
+.section { padding-block: clamp(3rem, 8vw, 6rem); }
+.section--divided { border-top: 1px solid rgba(255, 255, 255, 0.25); }
+
+.section__title {
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+.section__action { text-align: center; margin-top: clamp(2rem, 5vw, 3.5rem); }
+
+.subtitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 2.25rem 0 1rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.7em 1.8em;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--ease), transform var(--ease);
+}
+.btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+.btn--large { font-size: clamp(1.1rem, 2.5vw, 1.5rem); padding: 0.6em 2.2em; }
+
+
+/* ---------- 6. HERO ---------- */
+.hero { padding-block: clamp(2rem, 6vw, 4rem); }
+
+.hero__grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+/* Tarjeta clara con texto negro (alto contraste) */
+.hero__card {
+  background: #fff;
+  color: #000;
+  border-radius: var(--radius);
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.hero__title {
+  color: var(--accent);   /* #034AB3 sobre blanco: contraste AAA */
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  margin-bottom: 1rem;
+}
+.hero__text { font-size: clamp(1.1rem, 2.4vw, 1.45rem); }
+
+.hero__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: 85vh;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius);
+}
+
+/* En móvil la imagen va primero */
+.hero__media { order: -1; }
+
+@media (min-width: 900px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+  .hero__media { order: 0; }
+}
+
+
+/* ---------- 7. REJILLA Y TARJETAS ---------- */
+/* 3 columnas en escritorio, 2 en tablet, 1 en móvil */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+}
+@media (max-width: 1023px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px)  { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card__media {
+  display: block;          /* es un <span>: lo hacemos bloque para que funcione aspect-ratio */
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.card--video .card__media { aspect-ratio: 16 / 9; }
+
+.card__media img,
+.card__media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.card:hover .card__media img,
+.card:hover .card__media video,
+.card:focus-visible .card__media img,
+.card:focus-visible .card__media video { transform: scale(1.04); }
+
+/* Botón "Explorar" (decorativo: toda la tarjeta es el botón) */
+.card__cta {
+  position: absolute;
+  right: 0.9rem; bottom: 0.9rem;
+  padding: 0.5em 1.4em;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 999px;
+  transition: background-color var(--ease);
+}
+.card:hover .card__cta { background: var(--accent-hover); }
+
+.card__info {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0.25rem 0;
+}
+.card__title { font-weight: 600; }
+.card__year { color: var(--muted); white-space: nowrap; }
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius);
+}
+
+
+/* ---------- 8. PESTAÑAS DE TRABAJOS ---------- */
+.tabs {
+  position: relative;
+  display: flex;
+  padding: 6px;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+/* Fondo azul que se desliza hasta la pestaña activa */
+.tabs__indicator {
+  position: absolute;
+  top: 6px; bottom: 6px; left: 0;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: transform 0.4s ease, width 0.4s ease;
+}
+
+.tab {
+  position: relative;      /* por encima del indicador */
+  z-index: 1;
+  flex: 1 1 0;
+  padding: 0.75em 0.5em;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 500;
+  font-size: clamp(0.78rem, 2.6vw, 1.5rem);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { font-weight: 700; }
+
+.tabpanel:focus-visible { outline-offset: 8px; }
+.tabpanel .grid { animation: fade-up 0.45s ease both; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ---------- 9. SOBRE MÍ Y HERRAMIENTAS ---------- */
+.about {
+  display: grid;
+  gap: 2.5rem;
+}
+.about__text > p:not([class]) { max-width: 60ch; }
+
+.about__photo {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  aspect-ratio: 1 / 1.15;
+  background: var(--surface);
+  color: var(--muted);
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .about { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+  .about__photo { position: sticky; top: calc(var(--header-h) + 2rem); }
+}
+
+.entry { display: flex; gap: 1rem; align-items: flex-start; }
+.entry__title { font-weight: 700; text-transform: none; }
+.entry__detail { color: var(--muted); }
+
+/* Marcador cuadrado (logo de empresa, icono...) */
+.placeholder-box {
+  flex: none;
+  width: 52px; height: 52px;
+  background: #d9d9d9;
+  border-radius: 8px;
+}
+
+/* Barras de nivel (idiomas y herramientas) */
+.bar {
+  width: 100%;
+  max-width: 280px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar__fill {
+  display: block;
+  width: var(--level, 0%);   /* el nivel se define en el HTML con style="--level: 70%" */
+  height: 100%;
+  background: var(--accent-light);
+  border-radius: 999px;
+}
+
+.meter-list { display: grid; gap: 1rem; }
+.meter__label { display: block; margin-bottom: 0.35rem; }
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem 2rem;
+}
+@media (max-width: 1023px) { .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px)  { .skills { grid-template-columns: 1fr; } }
+
+.skill { display: flex; align-items: center; gap: 1rem; }
+.skill__body { flex: 1; min-width: 0; }
+.skill__name { display: block; margin-bottom: 0.35rem; font-weight: 500; }
+.skills--simple .skill__name { margin: 0; }
+
+.skill__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px; height: 52px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.skill__icon--soft { background: #d9d9d9; }   /* marcador sin icono */
+
+
+/* ---------- 10. CONTACTO ---------- */
+.contact { max-width: 880px; }
+
+.form { display: grid; gap: 1.25rem; }
+.form__row { display: grid; gap: 1.25rem; }
+@media (min-width: 640px) { .form__row { grid-template-columns: 1fr 1fr; } }
+
+.field label { display: block; margin-bottom: 0.4rem; font-weight: 500; }
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.9rem 1.1rem;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  border: 2px solid #fff;
+  border-radius: var(--radius);
+}
+.field textarea { resize: vertical; min-height: 9rem; }
+.field input:focus,
+.field textarea:focus { outline: 3px solid var(--accent-light); outline-offset: 2px; border-color: var(--accent-light); }
+.field [aria-invalid="true"] { border-color: #ffb3b3; }
+
+.form__actions { text-align: center; }
+.form__status { min-height: 1.5em; text-align: center; color: var(--muted); }
+
+.contact__list { display: grid; gap: 1.1rem; margin-top: 2.5rem; }
+.contact__item { display: flex; align-items: center; gap: 1rem; }
+.contact__icon { flex: none; width: 36px; height: 36px; color: #fff; }
+.contact__item a { overflow-wrap: anywhere; }
+
+
+/* ---------- 11. PIE DE PÁGINA ---------- */
+.site-footer {
+  background: var(--accent);
+  color: #fff;
+  padding-block: 2.5rem 1.5rem;
+}
+.site-footer a { color: #fff; }
+
+.site-footer__grid {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 768px) {
+  .site-footer__grid { grid-template-columns: 1fr auto; align-items: end; gap: 4rem; }
+}
+
+.site-footer__hello { margin-bottom: 0.25rem; }
+.site-footer__mail {
+  font-size: clamp(1.25rem, 4.2vw, 2.25rem);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.site-footer__mail:hover { text-decoration: underline; }
+
+.site-footer__links { display: grid; gap: 0.6rem; }
+.site-footer__links a { font-weight: 700; text-decoration: none; }
+.site-footer__links a:hover { text-decoration: underline; }
+
+.site-footer__copy {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 0.875rem;
+}
+
+
+/* ---------- 12. VISTA INDIVIDUAL (MODAL) ---------- */
+.modal {
+  width: min(1200px, 100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius);
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.8); }
+.modal[open] { animation: modal-in 0.3s ease both; }
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal__inner { position: relative; padding: clamp(1.25rem, 4vw, 2.5rem); }
+
+.modal__close {
+  position: sticky;           /* se queda visible al hacer scroll dentro del modal */
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  margin: 0 0 0.5rem auto;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.modal__close:hover { background: var(--accent-hover); }
+.modal__close svg { width: 22px; height: 22px; }
+
+.modal__layout { display: grid; gap: 2rem; }
+@media (min-width: 900px) {
+  .modal__layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: start; }
+}
+
+.modal__title { font-size: clamp(2rem, 5vw, 3rem); }
+.modal__year { color: var(--accent-light); font-weight: 600; margin: 0.5rem 0 1.5rem; }
+.modal__label { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.35rem; }
+.modal__info p { color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips li {
+  padding: 0.3em 1em;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+  border-radius: 999px;
+}
+
+.modal__main img,
+.modal__main video {
+  width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.modal__main video { aspect-ratio: 16 / 9; background: #000; }
+
+/* Boceto más pequeño, debajo de la pieza final */
+.modal__sketch {
+  width: min(45%, 280px);
+  margin: 1.25rem 0 0;
+}
+.modal__sketch img { width: 100%; height: auto; border-radius: 12px; background: #fff; }
+.modal__sketch figcaption { margin-top: 0.4rem; color: var(--muted); font-size: 0.875rem; }
+
+/* En pantallas anchas el boceto se coloca junto a la pieza si hay espacio */
+@media (min-width: 1100px) {
+  .modal__media:has(.modal__sketch:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30%;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .modal__sketch { width: 100%; margin: 0; }
+}
+
+/* Miniaturas del cómic */
+.modal__thumbs {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-bottom: 0.5rem;
+  overflow-x: auto;
+}
+.modal__thumb {
+  flex: none;
+  width: 76px;
+  padding: 0;
+  background: none;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.modal__thumb img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.modal__thumb[aria-current="true"] { border-color: var(--accent-light); }
+
+
+/* ---------- 13. MOVIMIENTO REDUCIDO ---------- */
+/* Quita animaciones y transiciones si la persona lo ha pedido en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
