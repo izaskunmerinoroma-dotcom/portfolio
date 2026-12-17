@@ -19,8 +19,10 @@
      1. DATOS
      --------------------------------------------------- */
 
-  // Carpeta donde están las imágenes y los vídeos
-  const MEDIA_PATH = 'Portafolio contenido/';
+  // Carpeta donde están las imágenes y los vídeos.
+  // Vacío = están en la misma carpeta que index.html (raíz del repositorio).
+  // Si algún día las metes en una carpeta, escribe aquí su nombre, p. ej. 'imagenes/'
+  const MEDIA_PATH = '';
 
   // Textos MARCADOR: se usan mientras un proyecto no tenga los suyos.
   // Para poner el texto real, añade title / year / description / context / software
