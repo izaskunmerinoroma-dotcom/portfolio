@@ -1,15 +1,16 @@
 /* =====================================================
-   PORTAFOLIO · IZASKUN MERINO · script.js
+   PORTAFOLIO · IZASKUN MERINO · script.js (todas las páginas)
    Índice:
    1. Datos (categorías y proyectos)  ← aquí editas textos, años, etc.
    2. Utilidades
-   3. Tarjetas de proyecto
-   4. Pestañas de la sección Trabajos
-   5. Vista individual (modal)
-   6. Menú hamburguesa
-   7. Barra de progreso y enlace activo del menú
-   8. Formulario de contacto
-   9. Arranque
+   3. Tarjetas
+   4. Página de inicio: trabajos destacados
+   5. Página de trabajos: pestañas
+   6. Página de proyecto
+   7. Menú hamburguesa
+   8. Barra de progreso
+   9. Formulario de contacto
+   10. Arranque (qué se ejecuta en cada página)
    ===================================================== */
 
 (() => {
@@ -25,10 +26,11 @@
   const MEDIA_PATH = '';
 
   // Textos MARCADOR: se usan mientras un proyecto no tenga los suyos.
-  // Para poner el texto real, añade title / year / description / context / software
+  // Para poner el texto real, añade title / year / summary / description / context / software
   // al proyecto correspondiente en la lista PROJECTS.
   const PLACEHOLDER = {
     year: 'Año',
+    summary: 'Descripción breve del proyecto.',
     description: 'Aquí irá la descripción del proyecto.',
     context: 'Aquí irá el contexto del proyecto.',
     software: ['Software 1', 'Software 2']
@@ -52,13 +54,14 @@
     Lista de proyectos.
     - category: 'ilustracion' | 'diseno' | 'motion'  (cámbiala para mover un proyecto de pestaña)
     - type: 'image' | 'video'
-    - pieces: una o varias piezas. Con varias (cómic) aparecen miniaturas en la vista individual.
+    - pieces: una o varias piezas. Con varias (cómic) aparecen miniaturas en la página del proyecto.
     - Los archivos _sketch NUNCA son proyectos: solo se enlazan como "sketch" de su pieza.
   */
   const PROJECTS = [
+    /* ---------- ILUSTRACIÓN ---------- */
     {
       id: 'instrucciones',
-      category: 'diseno',
+      category: 'ilustracion',
       type: 'image',
       title: 'Título del proyecto 1',
       pieces: [
@@ -70,7 +73,7 @@
     },
     {
       id: 'comic',
-      category: 'diseno',
+      category: 'ilustracion',
       type: 'image',
       title: 'Título del proyecto 2',
       pieces: [
@@ -93,7 +96,7 @@
     },
     {
       id: 'thenewyorker',
-      category: 'diseno',
+      category: 'ilustracion',
       type: 'image',
       title: 'Título del proyecto 3',
       pieces: [
@@ -105,7 +108,7 @@
     },
     {
       id: 'carta',
-      category: 'diseno',
+      category: 'ilustracion',
       type: 'image',
       title: 'Título del proyecto 4',
       pieces: [
@@ -115,6 +118,8 @@
           'Boceto a lápiz de una figura que flota con el pelo al viento, base de la ilustración de la carta.')
       ]
     },
+
+    /* ---------- DISEÑO GRÁFICO ---------- */
     {
       id: 'cartel1',
       category: 'diseno',
@@ -149,6 +154,8 @@
           'Cartel del festival de música Fusion Fest sobre fondo morado con un marco verde lima: siluetas negras de músicos tocando saxofón y otros instrumentos.')
       ]
     },
+
+    /* ---------- MOTION GRAPHICS ---------- */
     {
       id: 'campana',
       category: 'motion',
@@ -172,7 +179,7 @@
     }
   ];
 
-  // Los 3 proyectos destacados de la portada (por su id)
+  // Los 3 proyectos destacados de la portada (por su id, en este orden)
   const FEATURED_IDS = ['instrucciones', 'comic', 'thenewyorker'];
 
 
@@ -184,6 +191,9 @@
 
   // URL de un archivo multimedia. encodeURI convierte espacios y tildes de forma segura.
   const mediaUrl = (file) => encodeURI(MEDIA_PATH + file);
+
+  // Dirección de la página de un proyecto
+  const projectUrl = (id) => `proyecto.html?id=${encodeURIComponent(id)}`;
 
   // Crea un elemento HTML: el('div', {class: 'x'}, hijo1, hijo2)
   function el(tag, attrs = {}, ...children) {
@@ -203,9 +213,10 @@
 
 
   /* ---------------------------------------------------
-     3. TARJETAS DE PROYECTO
+     3. TARJETAS
      --------------------------------------------------- */
 
+  // Tarjeta de la rejilla de Trabajos: un enlace a la página del proyecto
   function createCard(project) {
     const cover = project.pieces[0];
     const isVideo = project.type === 'video';
@@ -226,10 +237,9 @@
       media = el('img', { src: mediaUrl(cover.file), alt: cover.alt, loading: 'lazy', decoding: 'async' });
     }
 
-    const card = el('button', {
-      type: 'button',
+    return el('a', {
+      href: projectUrl(project.id),
       class: 'card' + (isVideo ? ' card--video' : ''),
-      'data-project': project.id,
       'aria-label': `${project.title}, ${projectYear(project)}. Explorar proyecto`
     },
       el('span', { class: 'card__media' }, media, el('span', { class: 'card__cta', 'aria-hidden': 'true' }, 'Explorar')),
@@ -237,27 +247,52 @@
         el('span', { class: 'card__title' }, project.title),
         el('span', { class: 'card__year' }, projectYear(project)))
     );
-
-    card.addEventListener('click', () => openProject(project.id, card));
-    return card;
   }
 
-  function renderFeatured() {
-    const grid = $('#featuredGrid');
-    grid.replaceChildren(...FEATURED_IDS.map(findProject).filter(Boolean).map(createCard));
+  // Tarjeta grande de "Trabajos destacados" (se apila al hacer scroll)
+  function createStackCard(project, index, total) {
+    const cover = project.pieces[0];
+    const num = String(index + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+
+    const card = el('article', { class: 'stack__card', style: `--i: ${index}` },
+      el('div', { class: 'stack__text' },
+        el('p', { class: 'stack__count' }, `${num} / ${tot}`),
+        el('h3', { class: 'stack__title' }, project.title),
+        el('p', { class: 'stack__year' }, projectYear(project)),
+        el('p', { class: 'stack__desc' }, project.summary || PLACEHOLDER.summary),
+        el('a', { class: 'btn', href: projectUrl(project.id) }, 'Ver proyecto',
+          el('span', { class: 'visually-hidden' }, `: ${project.title}`))
+      ),
+      el('a', { class: 'stack__media', href: projectUrl(project.id), tabindex: '-1', 'aria-hidden': 'true' },
+        el('img', { src: mediaUrl(cover.file), alt: cover.alt, loading: 'lazy', decoding: 'async' }))
+    );
+    return card;
   }
 
 
   /* ---------------------------------------------------
-     4. PESTAÑAS DE LA SECCIÓN TRABAJOS
+     4. PÁGINA DE INICIO: TRABAJOS DESTACADOS
      --------------------------------------------------- */
 
-  const tabsEl = $('#tabs');
-  const indicator = $('#tabsIndicator');
-  const panel = $('#tabPanel');
-  let tabButtons = [];
+  function initHome() {
+    const stack = $('#featuredStack');
+    const items = FEATURED_IDS.map(findProject).filter(Boolean);
+    stack.replaceChildren(...items.map((p, i) => createStackCard(p, i, items.length)));
+  }
 
-  function buildTabs() {
+
+  /* ---------------------------------------------------
+     5. PÁGINA DE TRABAJOS: PESTAÑAS
+     --------------------------------------------------- */
+
+  function initTrabajos() {
+    const tabsEl = $('#tabs');
+    const indicator = $('#tabsIndicator');
+    const panel = $('#tabPanel');
+    let tabButtons = [];
+
+    // Crea una pestaña por categoría
     tabButtons = CATEGORIES.map((cat) => {
       const btn = el('button', {
         type: 'button',
@@ -288,43 +323,45 @@
         selectTab(tabButtons[next].dataset.category, true);
       }
     });
-  }
 
-  // Coloca el fondo azul debajo de la pestaña activa
-  function moveIndicator() {
-    const active = tabButtons.find((b) => b.getAttribute('aria-selected') === 'true');
-    if (!active) return;
-    indicator.style.width = `${active.offsetWidth}px`;
-    indicator.style.transform = `translateX(${active.offsetLeft}px)`;
-  }
+    // Coloca el fondo azul debajo de la pestaña activa
+    function moveIndicator() {
+      const active = tabButtons.find((b) => b.getAttribute('aria-selected') === 'true');
+      if (!active) return;
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
 
-  function selectTab(categoryId, moveFocus = false) {
-    tabButtons.forEach((btn) => {
-      const selected = btn.dataset.category === categoryId;
-      btn.setAttribute('aria-selected', String(selected));
-      btn.tabIndex = selected ? 0 : -1;
-      if (selected && moveFocus) btn.focus();
-    });
-    panel.setAttribute('aria-labelledby', `tab-${categoryId}`);
-    moveIndicator();
+    function selectTab(categoryId, moveFocus = false) {
+      tabButtons.forEach((btn) => {
+        const selected = btn.dataset.category === categoryId;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+        if (selected && moveFocus) btn.focus();
+      });
+      panel.setAttribute('aria-labelledby', `tab-${categoryId}`);
+      moveIndicator();
 
-    // Pinta los proyectos de la categoría (o un aviso si aún no hay ninguno)
-    const items = PROJECTS.filter((p) => p.category === categoryId);
-    const label = CATEGORIES.find((c) => c.id === categoryId).label;
-    const cards = items.length
-      ? items.map(createCard)
-      : [el('p', { class: 'empty' }, `Próximamente: aquí aparecerán mis trabajos de ${label.toLowerCase()}.`)];
+      // Recuerda la pestaña en la dirección (trabajos.html?categoria=diseno),
+      // así al volver desde un proyecto se mantiene la misma pestaña
+      history.replaceState(null, '', `?categoria=${categoryId}`);
 
-    // Volver a crear la rejilla reinicia la animación de entrada
-    const newGrid = el('div', { class: 'grid', id: 'workGrid' }, ...cards);
-    panel.replaceChildren(newGrid);
-  }
+      // Pinta los proyectos de la categoría (o un aviso si aún no hay ninguno)
+      const items = PROJECTS.filter((p) => p.category === categoryId);
+      const label = CATEGORIES.find((c) => c.id === categoryId).label;
+      const cards = items.length
+        ? items.map(createCard)
+        : [el('p', { class: 'empty' }, `Próximamente: aquí aparecerán mis trabajos de ${label.toLowerCase()}.`)];
 
-  function initTabs() {
-    buildTabs();
-    // Empieza en la primera categoría que tenga proyectos
+      // Volver a crear la rejilla reinicia la animación de entrada
+      panel.replaceChildren(el('div', { class: 'grid', id: 'workGrid' }, ...cards));
+    }
+
+    // Pestaña inicial: la de la dirección (?categoria=...) o la primera con proyectos
+    const wanted = new URLSearchParams(location.search).get('categoria');
+    const valid = CATEGORIES.some((c) => c.id === wanted);
     const first = CATEGORIES.find((c) => PROJECTS.some((p) => p.category === c.id)) || CATEGORIES[0];
-    selectTab(first.id);
+    selectTab(valid ? wanted : first.id);
 
     // Recalcula la posición si cambia el tamaño de la ventana o cargan las fuentes
     window.addEventListener('resize', moveIndicator);
@@ -338,103 +375,107 @@
 
 
   /* ---------------------------------------------------
-     5. VISTA INDIVIDUAL (MODAL)
+     6. PÁGINA DE PROYECTO (proyecto.html?id=...)
      --------------------------------------------------- */
 
-  const dialog = $('#projectDialog');
-  const mainEl = $('#modalMain');
-  const sketchFig = $('#modalSketch');
-  const sketchImg = $('#modalSketchImg');
-  const thumbsEl = $('#modalThumbs');
+  function initProyecto() {
+    const id = new URLSearchParams(location.search).get('id');
+    const project = findProject(id);
 
-  let current = null;       // proyecto abierto
-  let lastTrigger = null;   // elemento que lo abrió (para devolverle el foco)
+    // Si el proyecto no existe, mostramos un aviso
+    if (!project) {
+      $('#projectMissing').hidden = false;
+      document.title = 'Proyecto no encontrado · Izaskun Merino';
+      return;
+    }
 
-  function openProject(id, trigger) {
-    current = findProject(id);
-    if (!current) return;
-    lastTrigger = trigger || null;
+    const view = $('#projectView');
+    const mainEl = $('#projectMain');
+    const sketchFig = $('#projectSketch');
+    const sketchImg = $('#projectSketchImg');
+    const thumbsEl = $('#projectThumbs');
+
+    // Título de la pestaña del navegador y enlace "Volver" a la categoría correcta
+    document.title = `${project.title} · Izaskun Merino`;
+    $('#backLink').href = `trabajos.html?categoria=${project.category}`;
 
     // Textos (marcadores si el proyecto no tiene los suyos)
-    $('#modalTitle').textContent = current.title;
-    $('#modalYear').textContent = projectYear(current);
-    $('#modalDescription').textContent = current.description || PLACEHOLDER.description;
-    $('#modalContext').textContent = current.context || PLACEHOLDER.context;
-    $('#modalSoftware').replaceChildren(
-      ...(current.software || PLACEHOLDER.software).map((s) => el('li', {}, s))
+    $('#projectTitle').textContent = project.title;
+    $('#projectYear').textContent = projectYear(project);
+    $('#projectDescription').textContent = project.description || PLACEHOLDER.description;
+    $('#projectContext').textContent = project.context || PLACEHOLDER.context;
+    $('#projectSoftware').replaceChildren(
+      ...(project.software || PLACEHOLDER.software).map((s) => el('li', {}, s))
     );
 
-    buildThumbs();
+    // Los vídeos ocupan todo el ancho
+    $('#projectLayout').classList.toggle('is-video', project.type === 'video');
+
+    // Muestra la pieza final y, si tiene, su boceto
+    function showPiece(index) {
+      const p = project.pieces[index];
+
+      if (project.type === 'video') {
+        mainEl.replaceChildren(el('video', {
+          src: mediaUrl(p.file),
+          controls: true,
+          playsinline: true,
+          preload: 'metadata',
+          'aria-label': p.alt
+        }, 'Tu navegador no puede reproducir este vídeo.'));
+      } else {
+        mainEl.replaceChildren(el('img', { src: mediaUrl(p.file), alt: p.alt, decoding: 'async' }));
+      }
+
+      // Regla del boceto: se muestra aquí, junto a la pieza final, nunca en las rejillas
+      if (p.sketch) {
+        sketchImg.src = mediaUrl(p.sketch.file);
+        sketchImg.alt = p.sketch.alt;
+        sketchFig.hidden = false;
+      } else {
+        sketchFig.hidden = true;
+        sketchImg.removeAttribute('src');
+        sketchImg.alt = '';
+      }
+
+      // Marca la miniatura activa
+      [...thumbsEl.children].forEach((btn, i) => btn.setAttribute('aria-current', String(i === index)));
+    }
+
+    // Miniaturas para proyectos con varias piezas (el cómic)
+    if (project.pieces.length > 1) {
+      thumbsEl.hidden = false;
+      project.pieces.forEach((p, i) => {
+        const btn = el('button', { type: 'button', class: 'project__thumb', 'aria-label': `Ver página ${i + 1}` },
+          el('img', { src: mediaUrl(p.file), alt: '', loading: 'lazy' }));
+        btn.addEventListener('click', () => showPiece(i));
+        thumbsEl.append(btn);
+      });
+    }
+
     showPiece(0);
-    dialog.showModal();
-    dialog.scrollTop = 0;
-  }
 
-  // Muestra la pieza final y, si tiene, su boceto
-  function showPiece(index) {
-    const p = current.pieces[index];
-
-    if (current.type === 'video') {
-      mainEl.replaceChildren(el('video', {
-        src: mediaUrl(p.file),
-        controls: true,
-        playsinline: true,
-        preload: 'metadata',
-        'aria-label': p.alt
-      }, 'Tu navegador no puede reproducir este vídeo.'));
-    } else {
-      mainEl.replaceChildren(el('img', { src: mediaUrl(p.file), alt: p.alt, decoding: 'async' }));
+    // Proyecto anterior / siguiente de la misma categoría
+    const siblings = PROJECTS.filter((p) => p.category === project.category);
+    if (siblings.length > 1) {
+      const i = siblings.indexOf(project);
+      const prev = siblings[(i - 1 + siblings.length) % siblings.length];
+      const next = siblings[(i + 1) % siblings.length];
+      const prevLink = $('#pagerPrev');
+      const nextLink = $('#pagerNext');
+      prevLink.href = projectUrl(prev.id);
+      nextLink.href = projectUrl(next.id);
+      $('.pager__text', prevLink).textContent = `Anterior: ${prev.title}`;
+      $('.pager__text', nextLink).textContent = `Siguiente: ${next.title}`;
+      $('#projectPager').hidden = false;
     }
 
-    // Regla del boceto: se muestra aquí, dentro de la vista individual, nunca en las rejillas
-    if (p.sketch) {
-      sketchImg.src = mediaUrl(p.sketch.file);
-      sketchImg.alt = p.sketch.alt;
-      sketchFig.hidden = false;
-    } else {
-      sketchFig.hidden = true;
-      sketchImg.removeAttribute('src');
-      sketchImg.alt = '';
-    }
-
-    // Marca la miniatura activa
-    [...thumbsEl.children].forEach((btn, i) => {
-      btn.setAttribute('aria-current', String(i === index));
-    });
-  }
-
-  // Miniaturas para proyectos con varias piezas (el cómic)
-  function buildThumbs() {
-    const many = current.pieces.length > 1;
-    thumbsEl.hidden = !many;
-    thumbsEl.replaceChildren();
-    if (!many) return;
-
-    current.pieces.forEach((p, i) => {
-      const btn = el('button', { type: 'button', class: 'modal__thumb', 'aria-label': `Ver página ${i + 1}` },
-        el('img', { src: mediaUrl(p.file), alt: '', loading: 'lazy' }));
-      btn.addEventListener('click', () => showPiece(i));
-      thumbsEl.append(btn);
-    });
-  }
-
-  function initModal() {
-    $('#modalClose').addEventListener('click', () => dialog.close());
-
-    // Clic fuera del contenido (en el fondo oscuro) cierra el modal
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-
-    // Al cerrar (botón, Esc o fondo): parar vídeo, limpiar y devolver el foco
-    dialog.addEventListener('close', () => {
-      mainEl.replaceChildren();
-      if (lastTrigger) lastTrigger.focus();
-      current = null;
-    });
+    view.hidden = false;
   }
 
 
   /* ---------------------------------------------------
-     6. MENÚ HAMBURGUESA
+     7. MENÚ HAMBURGUESA
      --------------------------------------------------- */
 
   function initNav() {
@@ -448,9 +489,6 @@
     };
 
     toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
-
-    // Cierra el menú al elegir una sección
-    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
 
     // Esc cierra el menú y devuelve el foco al botón
     document.addEventListener('keydown', (e) => {
@@ -466,7 +504,7 @@
 
 
   /* ---------------------------------------------------
-     7. BARRA DE PROGRESO Y ENLACE ACTIVO
+     8. BARRA DE PROGRESO
      --------------------------------------------------- */
 
   function initScrollProgress() {
@@ -485,33 +523,14 @@
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
     window.addEventListener('resize', update);
+    // Algunas páginas cambian de altura al cargar el contenido
+    window.addEventListener('load', update);
     update();
-  }
-
-  // Subraya en el menú la sección que se está viendo
-  function initActiveLink() {
-    const links = [...document.querySelectorAll('.nav__link')];
-    const sections = [...document.querySelectorAll('[data-nav]')];
-    if (!('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const name = entry.target.dataset.nav;
-        links.forEach((a) => {
-          const active = a.dataset.section === name;
-          a.classList.toggle('is-active', active);
-          if (active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });   // franja fina en el centro de la pantalla
-
-    sections.forEach((s) => observer.observe(s));
   }
 
 
   /* ---------------------------------------------------
-     8. FORMULARIO DE CONTACTO
+     9. FORMULARIO DE CONTACTO
      --------------------------------------------------- */
 
   // Sin servidor: al enviar se abre el programa de correo con el mensaje preparado.
@@ -554,17 +573,20 @@
 
 
   /* ---------------------------------------------------
-     9. ARRANQUE
+     10. ARRANQUE
      --------------------------------------------------- */
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Común a todas las páginas
     $('#year').textContent = new Date().getFullYear();
-    renderFeatured();
-    initTabs();
-    initModal();
     initNav();
     initScrollProgress();
-    initActiveLink();
-    initContactForm();
+
+    // Específico de cada página (se sabe por <body data-page="...">)
+    const page = document.body.dataset.page;
+    if (page === 'home')     initHome();
+    if (page === 'trabajos') initTrabajos();
+    if (page === 'proyecto') initProyecto();
+    if (page === 'contacto') initContactForm();
   });
 })();

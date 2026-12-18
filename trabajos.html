@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trabajos · Izaskun Merino</title>
+  <meta name="description" content="Trabajos de Izaskun Merino: ilustración, diseño gráfico y motion graphics.">
+
+  <!-- Google Fonts: Syne Tactile (títulos) y Montserrat (texto e interfaz) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Syne+Tactile&display=swap" rel="stylesheet">
+
+  <!-- Hoja de estilos (la misma para todas las páginas) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="trabajos">
+
+  <!-- Enlace para saltar la cabecera (accesibilidad con teclado) -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Barra de progreso de scroll (la anima script.js) -->
+  <div class="progress" aria-hidden="true">
+    <div class="progress__bar" id="progressBar"></div>
+  </div>
+
+  <!-- ================= CABECERA ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container container--wide site-header__bar">
+      <a class="brand" href="index.html">Izaskun Merino</a>
+
+      <!-- Botón hamburguesa (solo visible en móvil) -->
+      <button class="nav-toggle" id="navToggle" type="button"
+              aria-expanded="false" aria-controls="mainNav" aria-label="Abrir el menú">
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+      </button>
+
+      <nav class="nav" id="mainNav" aria-label="Navegación principal">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="index.html">Inicio</a></li>
+          <li><a class="nav__link" href="trabajos.html" aria-current="page">Trabajos</a></li>
+          <li><a class="nav__link" href="sobre-mi.html">Sobre mí</a></li>
+          <li><a class="nav__link" href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <noscript>
+      <p class="container noscript">Este portafolio necesita JavaScript para mostrar los proyectos.</p>
+    </noscript>
+
+    <section class="section" aria-labelledby="trabajosTitle">
+      <div class="container container--wide">
+        <h1 class="section__title" id="trabajosTitle">Trabajos</h1>
+
+        <!-- Pestañas: script.js las crea a partir de la lista de categorías -->
+        <div class="tabs" id="tabs" role="tablist" aria-label="Categorías de trabajos">
+          <span class="tabs__indicator" id="tabsIndicator" aria-hidden="true"></span>
+        </div>
+
+        <!-- Panel con los proyectos de la categoría activa -->
+        <div class="tabpanel" id="tabPanel" role="tabpanel" tabindex="0">
+          <div class="grid" id="workGrid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= PIE DE PÁGINA ================= -->
+  <footer class="site-footer">
+    <div class="container container--wide site-footer__grid">
+      <div>
+        <p class="site-footer__hello">¡Salúdame!</p>
+        <a class="site-footer__mail" href="mailto:izaskunmerinoroma@gmail.com">izaskunmerinoroma@gmail.com</a>
+      </div>
+      <nav aria-label="Navegación del pie de página">
+        <ul class="site-footer__links">
+          <li><a href="trabajos.html">Trabajos</a></li>
+          <li><a href="sobre-mi.html">Sobre mí</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="container container--wide site-footer__copy">© <span id="year">2026</span> Izaskun Merino. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Lógica de la web (datos de proyectos + comportamiento de cada página) -->
+  <script src="script.js" defer></script>
+</body>
+</html>

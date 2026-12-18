@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sobre mí · Izaskun Merino</title>
+  <meta name="description" content="Sobre Izaskun Merino: estudios, idiomas, experiencia y herramientas.">
+
+  <!-- Google Fonts: Syne Tactile (títulos) y Montserrat (texto e interfaz) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Syne+Tactile&display=swap" rel="stylesheet">
+
+  <!-- Hoja de estilos (la misma para todas las páginas) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="sobre-mi">
+
+  <!-- Enlace para saltar la cabecera (accesibilidad con teclado) -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Barra de progreso de scroll (la anima script.js) -->
+  <div class="progress" aria-hidden="true">
+    <div class="progress__bar" id="progressBar"></div>
+  </div>
+
+  <!-- ================= CABECERA ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container container--wide site-header__bar">
+      <a class="brand" href="index.html">Izaskun Merino</a>
+
+      <!-- Botón hamburguesa (solo visible en móvil) -->
+      <button class="nav-toggle" id="navToggle" type="button"
+              aria-expanded="false" aria-controls="mainNav" aria-label="Abrir el menú">
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+      </button>
+
+      <nav class="nav" id="mainNav" aria-label="Navegación principal">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="index.html">Inicio</a></li>
+          <li><a class="nav__link" href="trabajos.html">Trabajos</a></li>
+          <li><a class="nav__link" href="sobre-mi.html" aria-current="page">Sobre mí</a></li>
+          <li><a class="nav__link" href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ================= SOBRE MÍ ================= -->
+    <section class="section" aria-labelledby="aboutTitle">
+      <div class="container container--wide about">
+
+        <div class="about__text">
+          <h1 class="section__title" id="aboutTitle">Sobre mí</h1>
+          <p>Soy una estudiante universitaria en la UDIT, especializada en diseño y tecnología, con sólidas habilidades artísticas tanto en medios digitales como tradicionales. Manejo software de diseño gráfico y técnicas manuales, lo que me permite crear ilustraciones y contenidos visuales de alta calidad. Mi creatividad, atención al detalle y capacidad para adaptarme a diferentes estilos y proyectos me hacen apta para enfrentar desafíos en el campo del diseño y las artes visuales.</p>
+
+          <!-- Idiomas (los niveles de las barras son de ejemplo, tomados del wireframe) -->
+          <h2 class="subtitle">Idiomas</h2>
+          <ul class="meter-list">
+            <li class="meter">
+              <span class="meter__label">Español</span>
+              <div class="bar" role="img" aria-label="Español, nivel máximo" style="--level: 100%"><span class="bar__fill"></span></div>
+            </li>
+            <li class="meter">
+              <span class="meter__label">Inglés</span>
+              <div class="bar" role="img" aria-label="Inglés, nivel alto" style="--level: 75%"><span class="bar__fill"></span></div>
+            </li>
+          </ul>
+
+          <h2 class="subtitle">Estudios</h2>
+          <p class="entry__title">Grado en Diseño Audiovisual e Ilustración</p>
+          <p class="entry__detail">UDIT (Universidad de diseño, innovación y tecnología)<br>2023 – presente</p>
+
+          <h2 class="subtitle">Experiencia</h2>
+          <div class="entry">
+            <!-- Marcador del logo de la empresa -->
+            <span class="placeholder-box" aria-hidden="true"></span>
+            <div>
+              <p class="entry__title">Diseñadora gráfica</p>
+              <p class="entry__detail">AhoraCrypto · Prácticas académicas<br>Dic 2025 – Mar 2026</p>
+            </div>
+          </div>
+        </div>
+
+        <img class="about__photo"
+             src="sobremi.webp"
+             alt="Ilustración de una joven de pelo rizado castaño y gafas que abraza a una criatura negra con alas azules y ojos rojos, junto a un dispositivo rojo con un corazón dibujado, sobre un fondo de barras de ecualizador rosas y azules."
+             width="2048" height="2048">
+      </div>
+    </section>
+
+    <!-- ================= HERRAMIENTAS ================= -->
+    <section class="section section--divided" aria-labelledby="skillsTitle">
+      <div class="container container--wide">
+        <h2 class="section__title" id="skillsTitle">Herramientas</h2>
+
+        <!--
+          MARCADORES: --level es el nivel de cada barra (valores de ejemplo del wireframe).
+          Las iniciales sustituyen al icono real, que puedes cambiar por un <img>.
+        -->
+        <ul class="skills">
+          <li class="skill">
+            <span class="skill__icon" aria-hidden="true">Ps</span>
+            <div class="skill__body"><span class="skill__name">Adobe Photoshop</span>
+              <div class="bar" role="img" aria-label="Nivel de Adobe Photoshop (valor de ejemplo)" style="--level: 65%"><span class="bar__fill"></span></div></div>
+          </li>
+          <li class="skill">
+            <span class="skill__icon" aria-hidden="true">Id</span>
+            <div class="skill__body"><span class="skill__name">Adobe InDesign</span>
+              <div class="bar" role="img" aria-label="Nivel de Adobe InDesign (valor de ejemplo)" style="--level: 75%"><span class="bar__fill"></span></div></div>
+          </li>
+          <li class="skill">
+            <span class="skill__icon" aria-hidden="true">Ai</span>
+            <div class="skill__body"><span class="skill__name">Adobe Illustrator</span>
+              <div class="bar" role="img" aria-label="Nivel de Adobe Illustrator (valor de ejemplo)" style="--level: 65%"><span class="bar__fill"></span></div></div>
+          </li>
+          <li class="skill">
+            <span class="skill__icon" aria-hidden="true">Ae</span>
+            <div class="skill__body"><span class="skill__name">Adobe After Effects</span>
+              <div class="bar" role="img" aria-label="Nivel de Adobe After Effects (valor de ejemplo)" style="--level: 70%"><span class="bar__fill"></span></div></div>
+          </li>
+          <li class="skill">
+            <span class="skill__icon" aria-hidden="true">Fi</span>
+            <div class="skill__body"><span class="skill__name">Figma</span>
+              <div class="bar" role="img" aria-label="Nivel de Figma (valor de ejemplo)" style="--level: 50%"><span class="bar__fill"></span></div></div>
+          </li>
+          <li class="skill">
+            <span class="skill__icon" aria-hidden="true">Pr</span>
+            <div class="skill__body"><span class="skill__name">Procreate</span>
+              <div class="bar" role="img" aria-label="Nivel de Procreate (valor de ejemplo)" style="--level: 80%"><span class="bar__fill"></span></div></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= PIE DE PÁGINA ================= -->
+  <footer class="site-footer">
+    <div class="container container--wide site-footer__grid">
+      <div>
+        <p class="site-footer__hello">¡Salúdame!</p>
+        <a class="site-footer__mail" href="mailto:izaskunmerinoroma@gmail.com">izaskunmerinoroma@gmail.com</a>
+      </div>
+      <nav aria-label="Navegación del pie de página">
+        <ul class="site-footer__links">
+          <li><a href="trabajos.html">Trabajos</a></li>
+          <li><a href="sobre-mi.html">Sobre mí</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="container container--wide site-footer__copy">© <span id="year">2026</span> Izaskun Merino. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Lógica de la web (datos de proyectos + comportamiento de cada página) -->
+  <script src="script.js" defer></script>
+</body>
+</html>
