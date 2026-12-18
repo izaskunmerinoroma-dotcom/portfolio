@@ -25,37 +25,43 @@
   // Si algún día las metes en una carpeta, escribe aquí su nombre, p. ej. 'imagenes/'
   const MEDIA_PATH = '';
 
-  // Textos MARCADOR: se usan mientras un proyecto no tenga los suyos.
-  // Para poner el texto real, añade title / year / summary / description / context / software
-  // al proyecto correspondiente en la lista PROJECTS.
-  const PLACEHOLDER = {
-    year: 'Año',
-    summary: 'Descripción breve del proyecto.',
-    description: 'Aquí irá la descripción del proyecto.',
-    context: 'Aquí irá el contexto del proyecto.',
-    software: ['Software 1', 'Software 2']
-  };
-
   // Categorías (el orden es el de las pestañas)
   const CATEGORIES = [
     { id: 'ilustracion', label: 'Ilustración' },
     { id: 'diseno',      label: 'Diseño gráfico' },
-    { id: 'motion',      label: 'Motion Graphics' }
+    { id: 'motion',      label: 'Motion graphics' }
   ];
 
+  // Programas: nombre que se muestra y logo (archivo de la carpeta principal).
+  // En cada proyecto se escribe solo la clave, p. ej. software: ['procreate', 'photoshop']
+  const SOFTWARE = {
+    procreate:    { name: 'Procreate',      logo: 'logo-procreate.webp' },
+    photoshop:    { name: 'Photoshop',      logo: 'logo-photoshop.webp' },
+    premiere:     { name: 'Adobe Premiere', logo: 'logo-premiere.webp' },
+    aftereffects: { name: 'After Effects',  logo: 'logo-aftereffects.webp' }
+  };
+
   // Ayuda para definir una pieza: imagen final + boceto opcional (mismo proyecto)
-  const piece = (file, alt, sketchFile, sketchAlt) => ({
+  // + otras imágenes del proceso opcionales ("extras": [{ file, alt, caption }])
+  const piece = (file, alt, sketchFile, sketchAlt, extras = []) => ({
     file,
     alt,
-    sketch: sketchFile ? { file: sketchFile, alt: sketchAlt } : null
+    process: [
+      ...(sketchFile ? [{ file: sketchFile, alt: sketchAlt, caption: 'Boceto' }] : []),
+      ...extras
+    ]
   });
 
   /*
     Lista de proyectos.
     - category: 'ilustracion' | 'diseno' | 'motion'  (cámbiala para mover un proyecto de pestaña)
     - type: 'image' | 'video'
-    - pieces: una o varias piezas. Con varias (cómic) aparecen miniaturas en la página del proyecto.
-    - Los archivos _sketch NUNCA son proyectos: solo se enlazan como "sketch" de su pieza.
+    - title / year: se ven en las tarjetas y en la página del proyecto
+    - summary: descripción breve (solo en las tarjetas destacadas de la portada)
+    - description / context / software: página del proyecto
+    - pieces: una o varias piezas. Con varias (cómic, carteles) hay miniaturas y flechas.
+    - poster: miniatura de los vídeos
+    - Los archivos _sketch NUNCA son proyectos: solo se enlazan como boceto de su pieza.
   */
   const PROJECTS = [
     /* ---------- ILUSTRACIÓN ---------- */
@@ -63,7 +69,12 @@
       id: 'instrucciones',
       category: 'ilustracion',
       type: 'image',
-      title: 'Título del proyecto 1',
+      title: 'Manual de instrucciones',
+      year: '2026',
+      summary: 'Trabajo realizado para la asignatura de diseño de infografías, donde tuvimos que realizar unas instrucciones “tipo Ikea”.',
+      description: 'Esta imagen te muestra cómo realizar una de las patadas más usadas en Taekwondo, de forma sencilla y fácil de seguir.',
+      context: 'Este fue un trabajo realizado para la clase de diseño de infografías. Investigué y en ningún lado encontré una guía fácil de entender y seguir, por ello busqué un vídeo donde se realizaba la patada, fui mirando Frame a Frame y dibujé los pasos más importantes. Las flechas rojas indican el movimiento a realizar.',
+      software: ['procreate'],
       pieces: [
         piece('instrucciones_fin.webp',
           'Infografía ilustrada con el título «Patada tornado en taekwondo»: ocho pasos numerados muestran a un practicante con dobok gris y cinturón negro, con flechas rojas que marcan el giro del cuerpo y de la pierna.',
@@ -75,7 +86,12 @@
       id: 'comic',
       category: 'ilustracion',
       type: 'image',
-      title: 'Título del proyecto 2',
+      title: 'Cómic original',
+      year: '2024',
+      summary: 'Este proyecto fue el trabajo final de la asignatura de cómic. Consistíamos en realizar 5 páginas de una historia original.',
+      description: 'Estas 5 imágenes corresponden a 5 páginas de un cómic con una historia original.',
+      context: 'Este fue un trabajo de clase para la asignatura de cómic, ideé un guión de una historia que tenía en mente y lo llevé a cabo ilustrándolo.',
+      software: ['procreate'],
       pieces: [
         piece('comic1.webp',
           'Página 1 del cómic a color: un demonio de ojos rojos y alas negras y un ángel rubio con aureola dialogan en varias viñetas de tonos cálidos.',
@@ -98,19 +114,33 @@
       id: 'thenewyorker',
       category: 'ilustracion',
       type: 'image',
-      title: 'Título del proyecto 3',
+      title: 'Portada The New Yorker',
+      year: '2026',
+      summary: 'Trabajo que consistía en ilustrar una portada para la revista, con el tema de “un conflicto de la actualidad”.',
+      description: 'Como The New Yorker destaca por sus críticas, pensé en realizar la portada a modo de denuncia a la situación actual de las mujeres afganas. Quise hacer un contraste entre las mujeres hace 50 años y ahora. Primero dibujé a una mujer de los años 70, y alrededor una mujer en 2026. En un principio hice a la mujer central ensangrentada, dando a entender que ese tipo de mujer está “muerto”. Pero luego pensé que sería más acertado garabatear la figura central, mostrando una metáfora de que las están tachando, borrando.',
+      context: 'Esto fue un trabajo para clase, nos pidieron hacer una portada para el periódico en cuestión, tratando un conflicto actual.',
+      software: ['procreate', 'photoshop'],
       pieces: [
-        piece('Thenewyorker_fin.webp',
-          'Portada ilustrada al estilo de The New Yorker: una mujer de pelo largo y chaqueta estampada destaca entre una multitud de figuras cubiertas con burkas azules.',
+        // Imagen principal: la versión con la figura central garabateada.
+        // Junto al boceto se muestra la otra versión (Thenewyorker_fin).
+        piece('the-new-yorker-2_.webp',
+          'Portada ilustrada de The New Yorker: una figura femenina central tachada con un garabato blanco, rodeada de una multitud de figuras cubiertas con burkas azules.',
           'Thenewyorker_sketch.webp',
-          'Boceto lineal de la portada con la mujer en el centro rodeada de la multitud de figuras cubiertas.')
+          'Boceto lineal de la portada con la mujer en el centro rodeada de la multitud de figuras cubiertas.',
+          [{ file: 'Thenewyorker_fin.webp',
+             alt: 'Otra versión de la portada de The New Yorker: una mujer de pelo largo y chaqueta estampada destaca entre una multitud de figuras cubiertas con burkas azules.',
+             caption: 'Otra versión' }])
       ]
     },
     {
       id: 'carta',
       category: 'ilustracion',
       type: 'image',
-      title: 'Título del proyecto 4',
+      title: 'Carta del pecado capital de la ira',
+      year: '2025',
+      description: 'Realicé una ilustración a modo de grabado antiguo, representando el pecado de la ira. Esta carta pertenece a un conjunto, a una colección de cartas de los 7 pecados capitales. Hice un ángel para explotar el concepto de “ángel caído”. Decidí dibujar una expresión de rabia, pero haciendo que el pelo parezca un fuego para resaltar aún más esta idea de ira y odio.',
+      context: 'Fue un trabajo realizado en clase, tuvimos que representar los pecados capitales a nuestra forma, yo me fui por un formato de carta, imitando a los partos, pero acercándome al mundo del grabado antiguo.',
+      software: ['procreate'],
       pieces: [
         piece('carta.webp',
           'Ilustración en blanco y negro con forma de carta de tarot y la palabra «Ira»: una figura alada rodeada de llamas dentro de un marco decorativo.',
@@ -121,23 +151,20 @@
 
     /* ---------- DISEÑO GRÁFICO ---------- */
     {
-      id: 'cartel1',
+      // Los dos carteles son UN solo proyecto: en la tarjeta se ve cartel1 y cartel2 aparece dentro
+      id: 'carteles',
       category: 'diseno',
       type: 'image',
-      title: 'Título del proyecto 5',
+      title: 'Carteles contra la violencia de género',
+      year: '2024',
+      description: 'Realicé este trabajo para dar voz a la violencia de género en España, mostrando que a pesar de todos los avances sigue estando muy presente en nuestro día a día. Cogí de inspiración el movimiento punk y grunge, ya que el feminismo se ha nutrido mucho de estos movimientos.',
+      context: 'Fue un trabajo realizado en clase, por grupos. Cada integrante realizó una ilustración sobre el tema elegido.',
+      software: ['procreate'],
       pieces: [
         piece('cartel1.webp',
           'Cartel de fondo rosa con el texto «¿Te parece normal?»: dibujo en blanco y negro de una persona de espaldas agarrada por unas manos y el lema «La violencia de género deja marca».',
           'cartel_sketch.webp',
-          'Boceto a lápiz del cartel con la composición de las figuras y la colocación de los textos.')
-      ]
-    },
-    {
-      id: 'cartel2',
-      category: 'diseno',
-      type: 'image',
-      title: 'Título del proyecto 6',
-      pieces: [
+          'Boceto a lápiz del cartel con la composición de las figuras y la colocación de los textos.'),
         piece('cartel2.webp',
           'Cartel de fondo morado con el texto «¿Te parece normal?»: dibujo en blanco y negro de una persona de espaldas agarrada por unas manos y el lema «La violencia de género deja marca».',
           'cartel_sketch.webp',
@@ -148,7 +175,11 @@
       id: 'festival',
       category: 'diseno',
       type: 'image',
-      title: 'Título del proyecto 7',
+      title: 'Cartel festival de música',
+      year: '2023',
+      description: 'Realicé un cartel promocional para la identidad de un festival de música inventado. Una vez ya tuve toda la identidad visual planeada, realicé las piezas físicas, en este caso el cartel. Me centré principalmente en el color y en el estilo ilustrativo para seguir toda la identidad y mantener la coherencia en toda la pieza.',
+      context: 'Primer trabajo realizado en la Universidad de una identidad visual, fue un trabajo con total libertad creativa.',
+      software: ['procreate', 'photoshop'],
       pieces: [
         piece('festival.webp',
           'Cartel del festival de música Fusion Fest sobre fondo morado con un marco verde lima: siluetas negras de músicos tocando saxofón y otros instrumentos.')
@@ -160,27 +191,50 @@
       id: 'campana',
       category: 'motion',
       type: 'video',
-      title: 'Título del proyecto 8',
-      pieces: [ piece('campana.webm', 'Vídeo de motion graphics de una campaña.') ]
+      title: 'Campaña contra la inercia',
+      year: '2025',
+      description: 'Tuve que realizar una campaña inventada para el Gobierno de España, usando locución creada con IA, y vídeos de stock.',
+      context: 'Fue el primer trabajo para la asignatura de edición de vídeo, tuvimos que usar obligatoriamente cierta cantidad de efectos y transiciones.',
+      software: ['premiere'],
+      poster: 'miniatura_campana.webp',
+      pieces: [ piece('campana.webm', 'Fotograma del vídeo «Campaña contra la inercia»: primer plano de unos ojos cerrados con una máscara de cadenas plateadas y el título de la campaña en la parte inferior.') ]
     },
     {
       id: 'creditos',
       category: 'motion',
       type: 'video',
-      title: 'Título del proyecto 9',
-      pieces: [ piece('creditos.webm', 'Vídeo de motion graphics con una secuencia de créditos.') ]
+      title: 'Créditos Black Clover',
+      year: '2025',
+      description: 'Para este trabajo tuve que realizar unos créditos de una serie, opté por Black Clover ya que al ser animado, me permitía explotar la profundidad de campo sin que quedase raro.',
+      context: 'Último trabajo de la asignatura, usando el espacio 3D con cámara.',
+      software: ['aftereffects'],
+      poster: 'miniatura_creditos.webp',
+      pieces: [ piece('creditos.webm', 'Fotograma de los créditos de Black Clover: el nombre de un estudio de animación en letras grandes junto a un personaje animado de pelo oscuro y una nube roja.') ]
     },
     {
       id: 'lyric-video',
       category: 'motion',
       type: 'video',
-      title: 'Título del proyecto 10',
-      pieces: [ piece('lyrick-video.webm', 'Lyric video: un vídeo musical animado con una chica de pelo rojo y jersey con un león, sobre un fondo degradado de morado a naranja.') ]
+      title: 'Lyric video',
+      year: '2025',
+      description: 'Realicé un trabajo de kinetic typography para una sucesión de letras. Elegí una canción, animé unas capas de forma y metí la letra de la canción con bastantes animaciones para que quedase creativo, original y concorde a la música.',
+      context: 'Tuvimos que realizar un vídeo de la letra de una canción, a nuestro gusto, pero que no se viese estático ni poco profesional.',
+      software: ['aftereffects'],
+      poster: 'miniatura_lyric-video.webp',
+      pieces: [ piece('lyrick-video.webm', 'Fotograma del lyric video: una chica de pelo rojo y jersey con un león, bajo las palabras «Staying still», sobre un fondo degradado de rosa a naranja.') ]
     }
   ];
 
   // Los 3 proyectos destacados de la portada (por su id, en este orden)
   const FEATURED_IDS = ['instrucciones', 'comic', 'thenewyorker'];
+
+  // Textos MARCADOR: se usan si a un proyecto le falta algún texto
+  const PLACEHOLDER = {
+    year: 'Año',
+    summary: 'Descripción breve del proyecto.',
+    description: 'Aquí irá la descripción del proyecto.',
+    context: 'Aquí irá el contexto del proyecto.'
+  };
 
 
   /* ---------------------------------------------------
@@ -221,21 +275,13 @@
     const cover = project.pieces[0];
     const isVideo = project.type === 'video';
 
-    // Imagen de portada o primer fotograma del vídeo (sin reproducirlo)
-    let media;
-    if (isVideo) {
-      media = el('video', {
-        src: mediaUrl(cover.file) + '#t=1',
-        preload: 'metadata',
-        playsinline: true,
-        muted: true,
-        'aria-hidden': 'true',
-        tabindex: '-1'
-      });
-      media.muted = true;
-    } else {
-      media = el('img', { src: mediaUrl(cover.file), alt: cover.alt, loading: 'lazy', decoding: 'async' });
-    }
+    // Imagen de portada. En los vídeos se usa su miniatura (así no hay que cargar el vídeo)
+    const media = el('img', {
+      src: mediaUrl(isVideo ? project.poster : cover.file),
+      alt: cover.alt,
+      loading: 'lazy',
+      decoding: 'async'
+    });
 
     return el('a', {
       href: projectUrl(project.id),
@@ -378,6 +424,62 @@
      6. PÁGINA DE PROYECTO (proyecto.html?id=...)
      --------------------------------------------------- */
 
+  // Visor de imagen ampliada: fondo desenfocado, se cierra pulsando fuera de la imagen.
+  // Si hay varias imágenes (cómic, carteles), muestra flechas para avanzar y retroceder.
+  function initLightbox() {
+    const box = $('#lightbox');
+    const img = $('#lightboxImg');
+    const prev = $('#lightboxPrev');
+    const next = $('#lightboxNext');
+    const count = $('#lightboxCount');
+    let items = [];
+    let index = 0;
+    let onChange = null;
+
+    function render() {
+      const item = items[index];
+      img.src = item.src;
+      img.alt = item.alt;
+      const several = items.length > 1;
+      prev.hidden = next.hidden = count.hidden = !several;
+      count.textContent = `${index + 1} / ${items.length}`;
+    }
+
+    function go(step) {
+      index = (index + step + items.length) % items.length;
+      render();
+      if (onChange) onChange(index);   // mantiene sincronizada la página del proyecto
+    }
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    $('#lightboxClose').addEventListener('click', () => box.close());
+
+    // Pulsar fuera de la imagen y de los botones cierra el visor
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('.lightbox__img, .lightbox__btn')) return;
+      box.close();
+    });
+
+    // Flechas del teclado (Esc cierra por defecto)
+    box.addEventListener('keydown', (e) => {
+      if (items.length < 2) return;
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    });
+
+    box.addEventListener('close', () => img.removeAttribute('src'));
+
+    // list: [{ src, alt }], start: posición inicial, cb: se llama al cambiar de imagen
+    return function open(list, start = 0, cb = null) {
+      items = list;
+      index = start;
+      onChange = cb;
+      render();
+      box.showModal();
+    };
+  }
+
   function initProyecto() {
     const id = new URLSearchParams(location.search).get('id');
     const project = findProject(id);
@@ -391,9 +493,9 @@
 
     const view = $('#projectView');
     const mainEl = $('#projectMain');
-    const sketchFig = $('#projectSketch');
-    const sketchImg = $('#projectSketchImg');
+    const processEl = $('#projectProcess');
     const thumbsEl = $('#projectThumbs');
+    const openLightbox = initLightbox();
 
     // Título de la pestaña del navegador y enlace "Volver" a la categoría correcta
     document.title = `${project.title} · Izaskun Merino`;
@@ -404,49 +506,67 @@
     $('#projectYear').textContent = projectYear(project);
     $('#projectDescription').textContent = project.description || PLACEHOLDER.description;
     $('#projectContext').textContent = project.context || PLACEHOLDER.context;
+
+    // Software: el logo y, debajo, su nombre
     $('#projectSoftware').replaceChildren(
-      ...(project.software || PLACEHOLDER.software).map((s) => el('li', {}, s))
+      ...(project.software || []).map((key) => {
+        const sw = SOFTWARE[key];
+        if (!sw) return null;
+        return el('li', {},
+          el('img', { src: mediaUrl(sw.logo), alt: '', width: '56', height: '56' }),
+          el('span', {}, sw.name));
+      }).filter(Boolean)
     );
 
     // Los vídeos ocupan todo el ancho
     $('#projectLayout').classList.toggle('is-video', project.type === 'video');
 
-    // Muestra la pieza final y, si tiene, su boceto
+    // Imagen que se amplía al pulsarla: botón + imagen
+    function zoomable(src, alt, openFn) {
+      const btn = el('button', { type: 'button', class: 'zoomable' },
+        el('img', { src, alt, decoding: 'async' }),
+        el('span', { class: 'visually-hidden' }, ' (pulsa para ampliar)'));
+      btn.addEventListener('click', openFn);
+      return btn;
+    }
+
+    // Muestra la pieza final y su boceto / otras versiones
     function showPiece(index) {
       const p = project.pieces[index];
 
       if (project.type === 'video') {
         mainEl.replaceChildren(el('video', {
           src: mediaUrl(p.file),
+          poster: project.poster ? mediaUrl(project.poster) : false,   // miniatura antes de reproducir
           controls: true,
           playsinline: true,
           preload: 'metadata',
           'aria-label': p.alt
         }, 'Tu navegador no puede reproducir este vídeo.'));
       } else {
-        mainEl.replaceChildren(el('img', { src: mediaUrl(p.file), alt: p.alt, decoding: 'async' }));
+        // Al pulsar la imagen se abre ampliada; con varias piezas, con flechas
+        const gallery = project.pieces.map((pc) => ({ src: mediaUrl(pc.file), alt: pc.alt }));
+        mainEl.replaceChildren(zoomable(mediaUrl(p.file), p.alt, () => openLightbox(gallery, index, showPiece)));
       }
 
       // Regla del boceto: se muestra aquí, junto a la pieza final, nunca en las rejillas
-      if (p.sketch) {
-        sketchImg.src = mediaUrl(p.sketch.file);
-        sketchImg.alt = p.sketch.alt;
-        sketchFig.hidden = false;
-      } else {
-        sketchFig.hidden = true;
-        sketchImg.removeAttribute('src');
-        sketchImg.alt = '';
-      }
+      const extras = p.process || [];
+      processEl.hidden = extras.length === 0;
+      processEl.replaceChildren(...extras.map((item) =>
+        el('figure', {},
+          zoomable(mediaUrl(item.file), item.alt, () => openLightbox([{ src: mediaUrl(item.file), alt: item.alt }])),
+          el('figcaption', {}, item.caption))
+      ));
 
       // Marca la miniatura activa
       [...thumbsEl.children].forEach((btn, i) => btn.setAttribute('aria-current', String(i === index)));
     }
 
-    // Miniaturas para proyectos con varias piezas (el cómic)
+    // Miniaturas para proyectos con varias piezas (cómic, carteles)
     if (project.pieces.length > 1) {
       thumbsEl.hidden = false;
       project.pieces.forEach((p, i) => {
-        const btn = el('button', { type: 'button', class: 'project__thumb', 'aria-label': `Ver página ${i + 1}` },
+        const btn = el('button', { type: 'button', class: 'project__thumb', 'aria-label': `Ver imagen ${i + 1} de ${project.pieces.length}` },
           el('img', { src: mediaUrl(p.file), alt: '', loading: 'lazy' }));
         btn.addEventListener('click', () => showPiece(i));
         thumbsEl.append(btn);
