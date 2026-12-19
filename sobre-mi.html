@@ -1,17 +1,23 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sobre mí · Izaskun Merino</title>
   <meta name="description" content="Sobre Izaskun Merino: estudios, idiomas, experiencia y herramientas.">
 
+  <!-- Marca la página como "con JavaScript" cuanto antes (evita parpadeos en las animaciones) -->
+  <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+
   <!-- Google Fonts: Syne Tactile (títulos) y Montserrat (texto e interfaz) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Syne+Tactile&display=swap" rel="stylesheet">
 
-  <!-- Hoja de estilos (la misma para todas las páginas) -->
+  <!-- AOS (animaciones al hacer scroll) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+
+  <!-- Hoja de estilos (la misma para todas las páginas; va después para poder ajustar las librerías) -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="sobre-mi">
@@ -39,10 +45,10 @@
 
       <nav class="nav" id="mainNav" aria-label="Navegación principal">
         <ul class="nav__list">
-          <li><a class="nav__link" href="index.html">Inicio</a></li>
-          <li><a class="nav__link" href="trabajos.html">Trabajos</a></li>
-          <li><a class="nav__link" href="sobre-mi.html" aria-current="page">Sobre mí</a></li>
-          <li><a class="nav__link" href="contacto.html">Contacto</a></li>
+          <li class="nav__item" style="--i: 0"><a class="nav__link" href="index.html">Inicio</a></li>
+          <li class="nav__item" style="--i: 1"><a class="nav__link" href="trabajos.html">Trabajos</a></li>
+          <li class="nav__item" style="--i: 2"><a class="nav__link" href="sobre-mi.html" aria-current="page">Sobre mí</a></li>
+          <li class="nav__item" style="--i: 3"><a class="nav__link" href="contacto.html">Contacto</a></li>
         </ul>
       </nav>
     </div>
@@ -55,10 +61,11 @@
       <div class="container container--wide about">
 
         <div class="about__text">
-          <h1 class="section__title" id="aboutTitle">Sobre mí</h1>
-          <p>Soy una estudiante universitaria en la UDIT, especializada en diseño y tecnología, con sólidas habilidades artísticas tanto en medios digitales como tradicionales. Manejo software de diseño gráfico y técnicas manuales, lo que me permite crear ilustraciones y contenidos visuales de alta calidad. Mi creatividad, atención al detalle y capacidad para adaptarme a diferentes estilos y proyectos me hacen apta para enfrentar desafíos en el campo del diseño y las artes visuales.</p>
+          <h1 class="section__title" id="aboutTitle" data-aos="fade-up">Sobre mí</h1>
+          <p data-aos="fade-up" data-aos-delay="100">Soy una estudiante universitaria en la UDIT, especializada en diseño y tecnología, con sólidas habilidades artísticas tanto en medios digitales como tradicionales. Manejo software de diseño gráfico y técnicas manuales, lo que me permite crear ilustraciones y contenidos visuales de alta calidad. Mi creatividad, atención al detalle y capacidad para adaptarme a diferentes estilos y proyectos me hacen apta para enfrentar desafíos en el campo del diseño y las artes visuales.</p>
 
           <!-- Idiomas (los niveles de las barras son de ejemplo, tomados del wireframe) -->
+          <div data-aos="fade-up">
           <h2 class="subtitle">Idiomas</h2>
           <ul class="meter-list">
             <li class="meter">
@@ -71,10 +78,16 @@
             </li>
           </ul>
 
+          </div>
+
+          <div data-aos="fade-up">
           <h2 class="subtitle">Estudios</h2>
           <p class="entry__title">Grado en Diseño Audiovisual e Ilustración</p>
           <p class="entry__detail">UDIT (Universidad de diseño, innovación y tecnología)<br>2023 – presente</p>
 
+          </div>
+
+          <div data-aos="fade-up">
           <h2 class="subtitle">Experiencia</h2>
           <div class="entry">
             <!-- Logo de la empresa -->
@@ -84,9 +97,10 @@
               <p class="entry__detail">AhoraCrypto · Prácticas académicas<br>Dic 2025 – Mar 2026</p>
             </div>
           </div>
+          </div>
         </div>
 
-        <img class="about__photo"
+        <img class="about__photo" data-aos="fade-up" data-aos-delay="150"
              src="sobremi.webp"
              alt="Ilustración de una joven de pelo rizado castaño y gafas que abraza a una criatura negra con alas azules y ojos rojos, junto a un dispositivo rojo con un corazón dibujado, sobre un fondo de barras de ecualizador rosas y azules."
              width="2048" height="2048">
@@ -96,42 +110,42 @@
     <!-- ================= HERRAMIENTAS ================= -->
     <section class="section section--divided section--last" aria-labelledby="skillsTitle">
       <div class="container container--wide">
-        <h2 class="section__title" id="skillsTitle">Herramientas</h2>
+        <h2 class="section__title" id="skillsTitle" data-aos="fade-up">Herramientas</h2>
 
         <!--
           MARCADORES: --level es el nivel de cada barra (valores de ejemplo del wireframe).
           Las iniciales sustituyen al icono real, que puedes cambiar por un <img>.
         -->
         <ul class="skills">
-          <li class="skill">
+          <li class="skill" data-aos="fade-up" data-aos-delay="0">
             <span class="skill__icon" aria-hidden="true">Ps</span>
             <div class="skill__body"><span class="skill__name">Adobe Photoshop</span>
-              <div class="bar" role="img" aria-label="Nivel de Adobe Photoshop (valor de ejemplo)" style="--level: 65%"><span class="bar__fill"></span></div></div>
+              <div class="bar bar--animated" role="img" aria-label="Nivel de Adobe Photoshop (valor de ejemplo)" style="--level: 65%"><span class="bar__fill"></span></div></div>
           </li>
-          <li class="skill">
+          <li class="skill" data-aos="fade-up" data-aos-delay="100">
             <span class="skill__icon" aria-hidden="true">Id</span>
             <div class="skill__body"><span class="skill__name">Adobe InDesign</span>
-              <div class="bar" role="img" aria-label="Nivel de Adobe InDesign (valor de ejemplo)" style="--level: 75%"><span class="bar__fill"></span></div></div>
+              <div class="bar bar--animated" role="img" aria-label="Nivel de Adobe InDesign (valor de ejemplo)" style="--level: 75%"><span class="bar__fill"></span></div></div>
           </li>
-          <li class="skill">
+          <li class="skill" data-aos="fade-up" data-aos-delay="200">
             <span class="skill__icon" aria-hidden="true">Ai</span>
             <div class="skill__body"><span class="skill__name">Adobe Illustrator</span>
-              <div class="bar" role="img" aria-label="Nivel de Adobe Illustrator (valor de ejemplo)" style="--level: 65%"><span class="bar__fill"></span></div></div>
+              <div class="bar bar--animated" role="img" aria-label="Nivel de Adobe Illustrator (valor de ejemplo)" style="--level: 65%"><span class="bar__fill"></span></div></div>
           </li>
-          <li class="skill">
+          <li class="skill" data-aos="fade-up" data-aos-delay="0">
             <span class="skill__icon" aria-hidden="true">Ae</span>
             <div class="skill__body"><span class="skill__name">Adobe After Effects</span>
-              <div class="bar" role="img" aria-label="Nivel de Adobe After Effects (valor de ejemplo)" style="--level: 70%"><span class="bar__fill"></span></div></div>
+              <div class="bar bar--animated" role="img" aria-label="Nivel de Adobe After Effects (valor de ejemplo)" style="--level: 70%"><span class="bar__fill"></span></div></div>
           </li>
-          <li class="skill">
+          <li class="skill" data-aos="fade-up" data-aos-delay="100">
             <span class="skill__icon" aria-hidden="true">Fi</span>
             <div class="skill__body"><span class="skill__name">Figma</span>
-              <div class="bar" role="img" aria-label="Nivel de Figma (valor de ejemplo)" style="--level: 50%"><span class="bar__fill"></span></div></div>
+              <div class="bar bar--animated" role="img" aria-label="Nivel de Figma (valor de ejemplo)" style="--level: 50%"><span class="bar__fill"></span></div></div>
           </li>
-          <li class="skill">
+          <li class="skill" data-aos="fade-up" data-aos-delay="200">
             <span class="skill__icon" aria-hidden="true">Pr</span>
             <div class="skill__body"><span class="skill__name">Procreate</span>
-              <div class="bar" role="img" aria-label="Nivel de Procreate (valor de ejemplo)" style="--level: 80%"><span class="bar__fill"></span></div></div>
+              <div class="bar bar--animated" role="img" aria-label="Nivel de Procreate (valor de ejemplo)" style="--level: 80%"><span class="bar__fill"></span></div></div>
           </li>
         </ul>
       </div>
@@ -157,6 +171,9 @@
     <p class="container container--wide site-footer__copy">© <span id="year">2026</span> Izaskun Merino. Todos los derechos reservados.</p>
   </footer>
 
+
+  <!-- Librerías externas (CDN). Van con "defer" y ANTES de script.js, que las usa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" defer></script>
 
   <!-- Lógica de la web (datos de proyectos + comportamiento de cada página) -->
   <script src="script.js" defer></script>

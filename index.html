@@ -1,17 +1,23 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Izaskun Merino · Ilustradora y diseñadora gráfica</title>
   <meta name="description" content="Portafolio de Izaskun Merino, ilustradora y diseñadora gráfica: ilustración, diseño gráfico y motion graphics.">
 
+  <!-- Marca la página como "con JavaScript" cuanto antes (evita parpadeos en las animaciones) -->
+  <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+
   <!-- Google Fonts: Syne Tactile (títulos) y Montserrat (texto e interfaz) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Syne+Tactile&display=swap" rel="stylesheet">
 
-  <!-- Hoja de estilos (la misma para todas las páginas) -->
+  <!-- AOS (animaciones al hacer scroll) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+
+  <!-- Hoja de estilos (la misma para todas las páginas; va después para poder ajustar las librerías) -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
@@ -39,10 +45,10 @@
 
       <nav class="nav" id="mainNav" aria-label="Navegación principal">
         <ul class="nav__list">
-          <li><a class="nav__link" href="index.html" aria-current="page">Inicio</a></li>
-          <li><a class="nav__link" href="trabajos.html">Trabajos</a></li>
-          <li><a class="nav__link" href="sobre-mi.html">Sobre mí</a></li>
-          <li><a class="nav__link" href="contacto.html">Contacto</a></li>
+          <li class="nav__item" style="--i: 0"><a class="nav__link" href="index.html" aria-current="page">Inicio</a></li>
+          <li class="nav__item" style="--i: 1"><a class="nav__link" href="trabajos.html">Trabajos</a></li>
+          <li class="nav__item" style="--i: 2"><a class="nav__link" href="sobre-mi.html">Sobre mí</a></li>
+          <li class="nav__item" style="--i: 3"><a class="nav__link" href="contacto.html">Contacto</a></li>
         </ul>
       </nav>
     </div>
@@ -72,12 +78,12 @@
     <!-- ================= TRABAJOS DESTACADOS (tarjetas que se apilan al hacer scroll) ================= -->
     <section class="section section--last" id="destacados" aria-labelledby="destacadosTitle">
       <div class="container container--wide">
-        <h2 class="section__title" id="destacadosTitle">Trabajos destacados</h2>
+        <h2 class="section__title" id="destacadosTitle" data-aos="fade-up">Trabajos destacados</h2>
 
         <!-- script.js inserta aquí las 3 tarjetas destacadas -->
         <div class="stack" id="featuredStack"></div>
 
-        <p class="section__action">
+        <p class="section__action" data-aos="fade-up">
           <a class="btn btn--large" href="trabajos.html">Explorar todo</a>
         </p>
       </div>
@@ -104,6 +110,9 @@
   </footer>
 
 
+  <!-- Librerías externas (CDN). Van con "defer" y ANTES de script.js, que las usa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js" defer></script>
   <!-- Lógica de la web (datos de proyectos + comportamiento de cada página) -->
   <script src="script.js" defer></script>
 </body>

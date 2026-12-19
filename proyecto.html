@@ -1,17 +1,24 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Proyecto · Izaskun Merino</title>
   <meta name="description" content="Detalle de un proyecto del portafolio de Izaskun Merino.">
 
+  <!-- Marca la página como "con JavaScript" cuanto antes (evita parpadeos en las animaciones) -->
+  <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+
   <!-- Google Fonts: Syne Tactile (títulos) y Montserrat (texto e interfaz) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Syne+Tactile&display=swap" rel="stylesheet">
 
-  <!-- Hoja de estilos (la misma para todas las páginas) -->
+  <!-- AOS (animaciones al hacer scroll) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+  <!-- Swiper (galería de imágenes) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.1.10/swiper-bundle.min.css">
+  <!-- Hoja de estilos (la misma para todas las páginas; va después para poder ajustar las librerías) -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="proyecto">
@@ -39,10 +46,10 @@
 
       <nav class="nav" id="mainNav" aria-label="Navegación principal">
         <ul class="nav__list">
-          <li><a class="nav__link" href="index.html">Inicio</a></li>
-          <li><a class="nav__link" href="trabajos.html">Trabajos</a></li>
-          <li><a class="nav__link" href="sobre-mi.html">Sobre mí</a></li>
-          <li><a class="nav__link" href="contacto.html">Contacto</a></li>
+          <li class="nav__item" style="--i: 0"><a class="nav__link" href="index.html">Inicio</a></li>
+          <li class="nav__item" style="--i: 1"><a class="nav__link" href="trabajos.html">Trabajos</a></li>
+          <li class="nav__item" style="--i: 2"><a class="nav__link" href="sobre-mi.html">Sobre mí</a></li>
+          <li class="nav__item" style="--i: 3"><a class="nav__link" href="contacto.html">Contacto</a></li>
         </ul>
       </nav>
     </div>
@@ -56,14 +63,14 @@
     <!-- Página de detalle: script.js la rellena según el proyecto indicado en la dirección (proyecto.html?id=...) -->
     <article class="section section--last project container container--wide" id="projectView" aria-labelledby="projectTitle" hidden>
 
-      <a class="back-link" id="backLink" href="trabajos.html">
+      <a class="back-link" id="backLink" href="trabajos.html" data-aos="fade-up">
         <span aria-hidden="true">←</span> Volver a trabajos
       </a>
 
       <div class="project__layout" id="projectLayout">
 
         <!-- Textos del proyecto (marcadores hasta que envíes los definitivos) -->
-        <div class="project__info">
+        <div class="project__info" data-aos="fade-up">
           <h1 class="project__title" id="projectTitle"></h1>
           <p class="project__year"><span class="visually-hidden">Año: </span><span id="projectYear"></span></p>
 
@@ -77,11 +84,10 @@
           <ul class="software" id="projectSoftware"></ul>
         </div>
 
-        <!-- Pieza final, su boceto (si existe) y miniaturas (si hay varias piezas) -->
-        <div class="project__media">
+        <!-- Pieza final (imagen, galería Swiper si hay varias, o vídeo) y su boceto -->
+        <div class="project__media" data-aos="fade-up" data-aos-delay="150">
           <div class="project__main" id="projectMain"></div>
 
-          <div class="project__thumbs" id="projectThumbs" role="group" aria-label="Páginas del proyecto" hidden></div>
 
           <!-- Boceto (y otras versiones, si las hay): script.js las rellena -->
           <div class="project__process" id="projectProcess" hidden></div>
@@ -139,6 +145,9 @@
     </div>
   </dialog>
 
+  <!-- Librerías externas (CDN). Van con "defer" y ANTES de script.js, que las usa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.1.10/swiper-bundle.min.js" defer></script>
   <!-- Lógica de la web (datos de proyectos + comportamiento de cada página) -->
   <script src="script.js" defer></script>
 </body>

@@ -7,10 +7,11 @@
    4. Página de inicio: trabajos destacados
    5. Página de trabajos: pestañas
    6. Página de proyecto
-   7. Menú hamburguesa
-   8. Barra de progreso
-   9. Formulario de contacto
-   10. Arranque (qué se ejecuta en cada página)
+   7. Menú a pantalla completa (móvil)
+   8. Scroll: barra de progreso, cabecera de cristal y scroll suave
+   9. Animaciones: entrada al hacer scroll (AOS), inclinación 3D y barras de herramientas
+   10. Formulario de contacto
+   11. Arranque (qué se ejecuta en cada página)
    ===================================================== */
 
 (() => {
@@ -265,13 +266,34 @@
 
   const findProject = (id) => PROJECTS.find((p) => p.id === id);
 
+  // ¿La persona prefiere menos movimiento? (ajuste del sistema operativo)
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ¿Se pueden usar las animaciones de entrada (AOS)? Solo si la librería cargó
+  // y la persona no ha pedido menos movimiento.
+  const aosEnabled = () => typeof window.AOS !== 'undefined' && !prefersReducedMotion();
+
+  // Añade la entrada "fade-up" a un elemento creado por JavaScript (solo si procede)
+  function setAos(node, delay = 0) {
+    if (!aosEnabled()) return node;
+    node.setAttribute('data-aos', 'fade-up');
+    if (delay) node.setAttribute('data-aos-delay', String(delay));
+    return node;
+  }
+
+  // Recalcula las animaciones cuando se pintan elementos nuevos (p. ej. al cambiar de pestaña)
+  let aosReady = false;
+  function refreshAos() {
+    if (aosReady && window.AOS && typeof AOS.refreshHard === 'function') AOS.refreshHard();
+  }
+
 
   /* ---------------------------------------------------
      3. TARJETAS
      --------------------------------------------------- */
 
   // Tarjeta de la rejilla de Trabajos: un enlace a la página del proyecto
-  function createCard(project) {
+  function createCard(project, index = 0) {
     const cover = project.pieces[0];
     const isVideo = project.type === 'video';
 
@@ -283,7 +305,7 @@
       decoding: 'async'
     });
 
-    return el('a', {
+    const card = el('a', {
       href: projectUrl(project.id),
       class: 'card' + (isVideo ? ' card--video' : ''),
       'aria-label': `${project.title}, ${projectYear(project)}. Explorar proyecto`
@@ -293,6 +315,9 @@
         el('span', { class: 'card__title' }, project.title),
         el('span', { class: 'card__year' }, projectYear(project)))
     );
+
+    // Entrada suave y escalonada: el retraso depende de la columna (0, 100, 200 ms)
+    return setAos(card, (index % 3) * 100);
   }
 
   // Tarjeta grande de "Trabajos destacados" (se apila al hacer scroll)
@@ -301,19 +326,24 @@
     const num = String(index + 1).padStart(2, '0');
     const tot = String(total).padStart(2, '0');
 
+    // Exterior (.stack__card): se queda fijada arriba y recibe la animación de entrada.
+    // Interior (.stack__tilt): es la que se inclina en 3D. Van separadas para que
+    // las dos animaciones no se pisen el "transform".
     const card = el('article', { class: 'stack__card', style: `--i: ${index}` },
-      el('div', { class: 'stack__text' },
-        el('p', { class: 'stack__count' }, `${num} / ${tot}`),
-        el('h3', { class: 'stack__title' }, project.title),
-        el('p', { class: 'stack__year' }, projectYear(project)),
-        el('p', { class: 'stack__desc' }, project.summary || PLACEHOLDER.summary),
-        el('a', { class: 'btn', href: projectUrl(project.id) }, 'Ver proyecto',
-          el('span', { class: 'visually-hidden' }, `: ${project.title}`))
-      ),
-      el('a', { class: 'stack__media', href: projectUrl(project.id), tabindex: '-1', 'aria-hidden': 'true' },
-        el('img', { src: mediaUrl(cover.file), alt: cover.alt, loading: 'lazy', decoding: 'async' }))
+      el('div', { class: 'stack__tilt' },
+        el('div', { class: 'stack__text' },
+          el('p', { class: 'stack__count' }, `${num} / ${tot}`),
+          el('h3', { class: 'stack__title' }, project.title),
+          el('p', { class: 'stack__year' }, projectYear(project)),
+          el('p', { class: 'stack__desc' }, project.summary || PLACEHOLDER.summary),
+          el('a', { class: 'btn', href: projectUrl(project.id) }, 'Ver proyecto',
+            el('span', { class: 'visually-hidden' }, `: ${project.title}`))
+        ),
+        el('a', { class: 'stack__media', href: projectUrl(project.id), tabindex: '-1', 'aria-hidden': 'true' },
+          el('img', { src: mediaUrl(cover.file), alt: cover.alt, loading: 'lazy', decoding: 'async' }))
+      )
     );
-    return card;
+    return setAos(card);
   }
 
 
@@ -325,6 +355,23 @@
     const stack = $('#featuredStack');
     const items = FEATURED_IDS.map(findProject).filter(Boolean);
     stack.replaceChildren(...items.map((p, i) => createStackCard(p, i, items.length)));
+    initTilt(stack.querySelectorAll('.stack__tilt'));
+  }
+
+  // Inclinación 3D hacia el cursor (vanilla-tilt). Solo con ratón/trackpad y sin "menos movimiento".
+  function initTilt(nodes) {
+    if (typeof window.VanillaTilt === 'undefined') return;
+    if (prefersReducedMotion()) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // no en pantallas táctiles
+
+    VanillaTilt.init(nodes, {
+      max: 4,            // inclinación máxima en grados (sutil)
+      speed: 600,        // velocidad de la transición al entrar/salir
+      scale: 1.01,       // crece un poquito al acercar el cursor
+      perspective: 1400, // más alto = efecto más suave
+      glare: false,
+      gyroscope: false   // sin sensores del móvil
+    });
   }
 
 
@@ -401,6 +448,7 @@
 
       // Volver a crear la rejilla reinicia la animación de entrada
       panel.replaceChildren(el('div', { class: 'grid', id: 'workGrid' }, ...cards));
+      refreshAos();
     }
 
     // Pestaña inicial: la de la dirección (?categoria=...) o la primera con proyectos
@@ -464,8 +512,8 @@
     // Flechas del teclado (Esc cierra por defecto)
     box.addEventListener('keydown', (e) => {
       if (items.length < 2) return;
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); e.stopPropagation(); go(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(1); }
     });
 
     box.addEventListener('close', () => img.removeAttribute('src'));
@@ -494,7 +542,6 @@
     const view = $('#projectView');
     const mainEl = $('#projectMain');
     const processEl = $('#projectProcess');
-    const thumbsEl = $('#projectThumbs');
     const openLightbox = initLightbox();
 
     // Título de la pestaña del navegador y enlace "Volver" a la categoría correcta
@@ -521,59 +568,95 @@
     // Los vídeos ocupan todo el ancho
     $('#projectLayout').classList.toggle('is-video', project.type === 'video');
 
-    // Imagen que se amplía al pulsarla: botón + imagen
+    // Imagen que se amplía al pulsarla: botón + imagen (openFn es opcional)
     function zoomable(src, alt, openFn) {
       const btn = el('button', { type: 'button', class: 'zoomable' },
         el('img', { src, alt, decoding: 'async' }),
         el('span', { class: 'visually-hidden' }, ' (pulsa para ampliar)'));
-      btn.addEventListener('click', openFn);
+      if (openFn) btn.addEventListener('click', openFn);
       return btn;
     }
 
-    // Muestra la pieza final y su boceto / otras versiones
-    function showPiece(index) {
-      const p = project.pieces[index];
-
-      if (project.type === 'video') {
-        mainEl.replaceChildren(el('video', {
-          src: mediaUrl(p.file),
-          poster: project.poster ? mediaUrl(project.poster) : false,   // miniatura antes de reproducir
-          controls: true,
-          playsinline: true,
-          preload: 'metadata',
-          'aria-label': p.alt
-        }, 'Tu navegador no puede reproducir este vídeo.'));
-      } else {
-        // Al pulsar la imagen se abre ampliada; con varias piezas, con flechas
-        const gallery = project.pieces.map((pc) => ({ src: mediaUrl(pc.file), alt: pc.alt }));
-        mainEl.replaceChildren(zoomable(mediaUrl(p.file), p.alt, () => openLightbox(gallery, index, showPiece)));
-      }
-
-      // Regla del boceto: se muestra aquí, junto a la pieza final, nunca en las rejillas
-      const extras = p.process || [];
+    // Boceto y otras versiones de la pieza activa
+    // (regla del boceto: se muestra aquí, junto a la pieza final, nunca en las rejillas)
+    function showProcess(index) {
+      const extras = project.pieces[index].process || [];
       processEl.hidden = extras.length === 0;
       processEl.replaceChildren(...extras.map((item) =>
         el('figure', {},
           zoomable(mediaUrl(item.file), item.alt, () => openLightbox([{ src: mediaUrl(item.file), alt: item.alt }])),
           el('figcaption', {}, item.caption))
       ));
-
-      // Marca la miniatura activa
-      [...thumbsEl.children].forEach((btn, i) => btn.setAttribute('aria-current', String(i === index)));
     }
 
-    // Miniaturas para proyectos con varias piezas (cómic, carteles)
-    if (project.pieces.length > 1) {
-      thumbsEl.hidden = false;
-      project.pieces.forEach((p, i) => {
-        const btn = el('button', { type: 'button', class: 'project__thumb', 'aria-label': `Ver imagen ${i + 1} de ${project.pieces.length}` },
-          el('img', { src: mediaUrl(p.file), alt: '', loading: 'lazy' }));
-        btn.addEventListener('click', () => showPiece(i));
-        thumbsEl.append(btn);
+    const gallery = project.pieces.map((pc) => ({ src: mediaUrl(pc.file), alt: pc.alt }));
+    let swiper = null;
+    let startSlideshow = null;   // se ejecuta cuando la página ya es visible
+
+    if (project.type === 'video') {
+      // Vídeo: reproductor con miniatura
+      mainEl.replaceChildren(el('video', {
+        src: mediaUrl(project.pieces[0].file),
+        poster: project.poster ? mediaUrl(project.poster) : false,
+        controls: true,
+        playsinline: true,
+        preload: 'metadata',
+        'aria-label': project.pieces[0].alt
+      }, 'Tu navegador no puede reproducir este vídeo.'));
+
+    } else if (project.pieces.length > 1 && typeof window.Swiper !== 'undefined') {
+      // Varias imágenes: galería Swiper (flechas, puntos, deslizar con el dedo, fundido y bucle)
+      const slides = project.pieces.map((p, i) =>
+        el('div', { class: 'swiper-slide', 'data-index': String(i) }, zoomable(mediaUrl(p.file), p.alt)));
+      const swiperEl = el('div', { class: 'swiper project-swiper' },
+        el('div', { class: 'swiper-wrapper' }, ...slides),
+        el('div', { class: 'swiper-button-prev' }),
+        el('div', { class: 'swiper-button-next' }));
+      const dotsEl = el('div', { class: 'swiper-pagination' });
+      mainEl.replaceChildren(el('div', { class: 'project-gallery' }, swiperEl, dotsEl));
+
+      // Pulsar una imagen la amplía. Se usa delegación de eventos porque con "loop"
+      // Swiper clona las diapositivas y los clones no conservan los eventos.
+      swiperEl.addEventListener('click', (e) => {
+        if (!e.target.closest('.zoomable')) return;
+        const slide = e.target.closest('.swiper-slide');
+        const index = Number(slide.dataset.index || 0);
+        openLightbox(gallery, index, (i) => swiper.slideToLoop(i));   // el visor mueve la galería
       });
+
+      startSlideshow = () => {
+        swiper = new Swiper(swiperEl, {
+          loop: true,
+          effect: 'fade',
+          fadeEffect: { crossFade: true },
+          speed: 600,
+          grabCursor: true,                       // deslizar con ratón o dedo
+          navigation: { prevEl: swiperEl.querySelector('.swiper-button-prev'), nextEl: swiperEl.querySelector('.swiper-button-next') },
+          pagination: { el: dotsEl, clickable: true },
+          keyboard: { enabled: true, onlyInViewport: true },
+          a11y: {
+            prevSlideMessage: 'Imagen anterior',
+            nextSlideMessage: 'Imagen siguiente',
+            paginationBulletMessage: 'Ir a la imagen {{index}}',
+            slideLabelMessage: 'Imagen {{index}} de {{slidesLength}}'
+          },
+          on: { slideChange: (sw) => showProcess(sw.realIndex) }   // cada imagen con su boceto
+        });
+      };
+
+    } else if (project.pieces.length > 1) {
+      // Varias imágenes pero Swiper no se ha cargado: se muestran una debajo de otra
+      mainEl.replaceChildren(...project.pieces.map((p, i) =>
+        el('div', { class: 'project__stacked' },
+          zoomable(mediaUrl(p.file), p.alt, () => openLightbox(gallery, i)))));
+
+    } else {
+      // Una sola imagen: se queda estática (sin galería)
+      mainEl.replaceChildren(zoomable(mediaUrl(project.pieces[0].file), project.pieces[0].alt,
+        () => openLightbox(gallery, 0)));
     }
 
-    showPiece(0);
+    showProcess(0);
 
     // Proyecto anterior / siguiente de la misma categoría
     const siblings = PROJECTS.filter((p) => p.category === project.category);
@@ -590,51 +673,80 @@
       $('#projectPager').hidden = false;
     }
 
+    // Primero se muestra la página y después se arranca Swiper (necesita medir su caja visible)
     view.hidden = false;
+    if (startSlideshow) startSlideshow();
   }
 
 
   /* ---------------------------------------------------
-     7. MENÚ HAMBURGUESA
+     7. MENÚ A PANTALLA COMPLETA (MÓVIL)
      --------------------------------------------------- */
 
   function initNav() {
     const toggle = $('#navToggle');
     const nav = $('#mainNav');
+    const brand = $('.brand');
+    const links = [...nav.querySelectorAll('a')];
+    const desktop = window.matchMedia('(min-width: 768px)');
 
-    const setOpen = (open) => {
+    const isOpen = () => nav.classList.contains('is-open');
+
+    // Abre o cierra el panel y deja los atributos de accesibilidad y el foco en orden
+    function setOpen(open, { restoreFocus = false } = {}) {
       nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);           // bloquea el scroll de fondo
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Cerrar el menú' : 'Abrir el menú');
-    };
+      if (open) links[0].focus({ preventScroll: true });           // el foco entra en el menú
+      else if (restoreFocus) toggle.focus();                       // y vuelve al botón al cerrar
+    }
 
-    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
 
-    // Esc cierra el menú y devuelve el foco al botón
+    // Al pulsar un enlace se cierra el menú
+    links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-        setOpen(false);
-        toggle.focus();
+      if (!isOpen()) return;
+
+      // Esc cierra el menú y devuelve el foco al botón
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false, { restoreFocus: true });
+        return;
+      }
+
+      // Con el menú abierto, el Tab da la vuelta dentro de: nombre, botón y enlaces
+      if (e.key === 'Tab') {
+        const items = [brand, toggle, ...links];
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
 
-    // Si se pasa a escritorio con el menú abierto, lo reiniciamos
-    window.matchMedia('(min-width: 768px)').addEventListener('change', () => setOpen(false));
+    // Si se pasa a escritorio con el menú abierto, se reinicia
+    desktop.addEventListener('change', () => { if (desktop.matches) setOpen(false); });
   }
 
 
   /* ---------------------------------------------------
-     8. BARRA DE PROGRESO
+     8. SCROLL: BARRA DE PROGRESO, CABECERA DE CRISTAL Y SCROLL SUAVE
      --------------------------------------------------- */
 
-  function initScrollProgress() {
+  function initScrollEffects() {
     const bar = $('#progressBar');
+    const header = $('#siteHeader');
     let ticking = false;
 
     const update = () => {
+      const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-      bar.style.transform = `scaleX(${ratio})`;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+      // Pasados unos píxeles, la cabecera pasa de azul sólido a azul translúcido y desenfocado
+      header.classList.toggle('is-scrolled', y > 24);
       ticking = false;
     };
 
@@ -648,9 +760,120 @@
     update();
   }
 
+  // Scroll suave con aceleración (ease-in-out cúbica: arranca despacio, acelera y frena)
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let scrollFrame = null;
+
+  function smoothScrollTo(targetY) {
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+
+    // Con "menos movimiento" (o si ya estamos ahí) se salta directamente
+    if (prefersReducedMotion() || Math.abs(distance) < 2) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    const duration = Math.min(1400, Math.max(600, Math.abs(distance) * 0.5));   // 0,6 – 1,4 s
+    const t0 = performance.now();
+    cancelAnimationFrame(scrollFrame);
+
+    // Si la persona toca la rueda, la pantalla o una tecla, se cancela la animación
+    const stop = () => {
+      cancelAnimationFrame(scrollFrame);
+      ['wheel', 'touchstart', 'keydown'].forEach((type) => window.removeEventListener(type, stop));
+    };
+    ['wheel', 'touchstart', 'keydown'].forEach((type) => window.addEventListener(type, stop, { passive: true }));
+
+    const step = (now) => {
+      const t = Math.min((now - t0) / duration, 1);
+      window.scrollTo(0, startY + distance * easeInOutCubic(t));
+      if (t < 1) scrollFrame = requestAnimationFrame(step);
+      else stop();
+    };
+    scrollFrame = requestAnimationFrame(step);
+  }
+
+  // Enlaces internos (href="#algo"): se desplazan con la animación de arriba.
+  // Las demás páginas se abren normalmente.
+  function initSmoothScroll() {
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const id = decodeURIComponent(link.getAttribute('href').slice(1));
+      const target = id && document.getElementById(id);
+      if (!target) return;
+
+      e.preventDefault();
+      const headerH = $('#siteHeader').offsetHeight;
+      smoothScrollTo(target.getBoundingClientRect().top + window.scrollY - headerH - 16);
+
+      history.pushState(null, '', `#${id}`);
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });   // el foco sigue al contenido (teclado y lectores de pantalla)
+    });
+  }
+
 
   /* ---------------------------------------------------
-     9. FORMULARIO DE CONTACTO
+     9. ANIMACIONES: AOS, BARRAS DE HERRAMIENTAS
+     --------------------------------------------------- */
+
+  // Entrada "fade-up" al hacer scroll (AOS). Cada elemento se anima una sola vez.
+  function initAnimations() {
+    if (!aosEnabled()) {
+      // Sin la librería, o con "menos movimiento": se quitan los atributos y todo se ve ya
+      document.querySelectorAll('[data-aos]').forEach((node) => {
+        node.removeAttribute('data-aos');
+        node.removeAttribute('data-aos-delay');
+      });
+      return;
+    }
+
+    AOS.init({
+      duration: 800,
+      easing: 'ease-out-cubic',
+      once: true,        // se anima solo la primera vez
+      offset: 60
+    });
+    aosReady = true;
+
+    // Al terminar de cargar las imágenes cambian las alturas: se recalcula
+    window.addEventListener('load', refreshAos);
+  }
+
+  // Barras de Herramientas: parten vacías y se rellenan al entrar en pantalla (una sola vez)
+  function initSkillBars() {
+    const bars = [...document.querySelectorAll('.bar--animated')];
+    if (!bars.length) return;
+
+    const fill = (bar) => {
+      // Escalonado: cada barra empieza un poco después que la anterior de su lista
+      const siblings = [...bar.closest('ul').querySelectorAll('.bar--animated')];
+      bar.style.setProperty('--bar-delay', `${siblings.indexOf(bar) * 90}ms`);
+      bar.classList.add('is-filled');
+    };
+
+    // Sin "menos movimiento" no hay animación: se muestran completas
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      bars.forEach((bar) => bar.classList.add('is-filled'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        fill(entry.target);
+        observer.unobserve(entry.target);   // una sola vez: no se repite al subir y bajar
+      });
+    }, { threshold: 0.6 });
+
+    bars.forEach((bar) => observer.observe(bar));
+  }
+
+
+  /* ---------------------------------------------------
+     10. FORMULARIO DE CONTACTO
      --------------------------------------------------- */
 
   // Sin servidor: al enviar se abre el programa de correo con el mensaje preparado.
@@ -693,14 +916,15 @@
 
 
   /* ---------------------------------------------------
-     10. ARRANQUE
+     11. ARRANQUE
      --------------------------------------------------- */
 
   document.addEventListener('DOMContentLoaded', () => {
     // Común a todas las páginas
     $('#year').textContent = new Date().getFullYear();
     initNav();
-    initScrollProgress();
+    initScrollEffects();
+    initSmoothScroll();
 
     // Específico de cada página (se sabe por <body data-page="...">)
     const page = document.body.dataset.page;
@@ -708,5 +932,9 @@
     if (page === 'trabajos') initTrabajos();
     if (page === 'proyecto') initProyecto();
     if (page === 'contacto') initContactForm();
+    if (page === 'sobre-mi') initSkillBars();
+
+    // Al final: así AOS ya encuentra las tarjetas que ha creado JavaScript
+    initAnimations();
   });
 })();
