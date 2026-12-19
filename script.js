@@ -483,7 +483,7 @@
     const next = $('#lightboxNext');
     const count = $('#lightboxCount');
 
-    const DURATION = 300;                              // ms: rápida y ágil
+    const DURATION = 350;                              // ms: rápida y ágil
     const EASING = 'cubic-bezier(0.22, 0.61, 0.36, 1)'; // ease-out
 
     let items = [];
@@ -575,12 +575,14 @@
       const options = { duration: DURATION, easing: EASING };
 
       // Siguiente: la actual sale a la izquierda y la nueva entra por la derecha (anterior: al revés)
+      // Deslizamiento puro: las dos imágenes se ven completas todo el rato (sin fundido),
+      // para que se note claramente cómo una empuja a la otra.
       const animIn = incoming.animate(
-        [{ transform: `translate(calc(-50% + ${shift}px), -50%)`, opacity: 0 },
-         { transform: centered, opacity: 1 }], options);
+        [{ transform: `translate(calc(-50% + ${shift}px), -50%)` },
+         { transform: centered }], options);
       const animOut = outgoing.animate(
-        [{ transform: centered, opacity: 1 },
-         { transform: `translate(calc(-50% - ${shift}px), -50%)`, opacity: 0 }],
+        [{ transform: centered },
+         { transform: `translate(calc(-50% - ${shift}px), -50%)` }],
         { ...options, fill: 'forwards' });
       running = [animIn, animOut];
 
