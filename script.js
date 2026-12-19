@@ -316,8 +316,9 @@
         el('span', { class: 'card__year' }, projectYear(project)))
     );
 
-    // Entrada suave y escalonada: el retraso depende de la columna (0, 100, 200 ms)
-    return setAos(card, (index % 3) * 100);
+    // Exterior (.card-item): recibe la entrada suave y escalonada (AOS), con retraso según la columna.
+    // Interior (.card): es el enlace que se inclina en 3D. Van separados para que no se pisen el transform.
+    return setAos(el('div', { class: 'card-item' }, card), (index % 3) * 100);
   }
 
   // Tarjeta grande de "Trabajos destacados" (se apila al hacer scroll)
@@ -448,6 +449,7 @@
 
       // Volver a crear la rejilla reinicia la animación de entrada
       panel.replaceChildren(el('div', { class: 'grid', id: 'workGrid' }, ...cards));
+      initTilt(panel.querySelectorAll('.card'));   // inclinación 3D en cada tarjeta nueva
       refreshAos();
     }
 
@@ -577,6 +579,17 @@
       return btn;
     }
 
+    // Cambio de boceto con fundido: se desvanece, se cambia el contenido y reaparece
+    let swapTimer = null;
+    function swapProcess(index) {
+      processEl.classList.add('is-swapping');
+      clearTimeout(swapTimer);
+      swapTimer = setTimeout(() => {
+        showProcess(index);
+        processEl.classList.remove('is-swapping');
+      }, 280);
+    }
+
     // Boceto y otras versiones de la pieza activa
     // (regla del boceto: se muestra aquí, junto a la pieza final, nunca en las rejillas)
     function showProcess(index) {
@@ -628,8 +641,10 @@
         swiper = new Swiper(swiperEl, {
           loop: true,
           effect: 'fade',
-          fadeEffect: { crossFade: true },
-          speed: 600,
+          // crossFade: false -> la imagen nueva aparece poco a poco SOBRE la anterior, sin
+          // atravesar un fondo oscuro a mitad de transición (con true se veía más brusco).
+          fadeEffect: { crossFade: false },
+          speed: 1000,                            // transición más lenta y suave (ms)
           grabCursor: true,                       // deslizar con ratón o dedo
           navigation: { prevEl: swiperEl.querySelector('.swiper-button-prev'), nextEl: swiperEl.querySelector('.swiper-button-next') },
           pagination: { el: dotsEl, clickable: true },
@@ -640,7 +655,7 @@
             paginationBulletMessage: 'Ir a la imagen {{index}}',
             slideLabelMessage: 'Imagen {{index}} de {{slidesLength}}'
           },
-          on: { slideChange: (sw) => showProcess(sw.realIndex) }   // cada imagen con su boceto
+          on: { slideChange: (sw) => swapProcess(sw.realIndex) }   // cada imagen con su boceto
         });
       };
 
