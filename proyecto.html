@@ -137,7 +137,10 @@
       <button class="lightbox__btn lightbox__nav lightbox__prev" id="lightboxPrev" type="button" aria-label="Imagen anterior">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <img class="lightbox__img" id="lightboxImg" src="" alt="">
+      <!-- Escenario: aquí se deslizan la imagen que sale y la que entra -->
+      <div class="lightbox__stage" id="lightboxStage">
+        <img class="lightbox__img" id="lightboxImg" src="" alt="">
+      </div>
       <button class="lightbox__btn lightbox__nav lightbox__next" id="lightboxNext" type="button" aria-label="Imagen siguiente">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>

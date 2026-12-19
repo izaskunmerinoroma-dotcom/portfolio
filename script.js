@@ -478,27 +478,129 @@
   // Si hay varias imágenes (cómic, carteles), muestra flechas para avanzar y retroceder.
   function initLightbox() {
     const box = $('#lightbox');
-    const img = $('#lightboxImg');
+    const stage = $('#lightboxStage');
     const prev = $('#lightboxPrev');
     const next = $('#lightboxNext');
     const count = $('#lightboxCount');
-    let items = [];
-    let index = 0;
-    let onChange = null;
 
-    function render() {
-      const item = items[index];
-      img.src = item.src;
+    const DURATION = 300;                              // ms: rápida y ágil
+    const EASING = 'cubic-bezier(0.22, 0.61, 0.36, 1)'; // ease-out
+
+    let items = [];
+    let index = 0;               // imagen a la que se quiere ir (la última pulsada)
+    let shown = 0;               // imagen que se está mostrando de verdad
+    let direction = 1;           // 1 = siguiente (desliza a la izquierda), -1 = anterior
+    let onChange = null;
+    let currentImg = $('#lightboxImg');   // la imagen visible
+    let busy = false;            // ¿hay una transición en curso?
+    let session = 0;             // se incrementa al abrir/cerrar, para ignorar transiciones antiguas
+    let running = [];            // animaciones en curso
+    const ready = new Map();     // imágenes vecinas ya cargadas y decodificadas (posición -> <img>)
+
+    // Crea un <img> con la imagen indicada
+    function makeImg(item) {
+      const img = document.createElement('img');
+      img.className = 'lightbox__img';
       img.alt = item.alt;
+      img.src = item.src;
+      img.decoding = 'async';
+      return img;
+    }
+
+    // Prepara de antemano la imagen siguiente y la anterior: así, al pulsar la flecha,
+    // la transición arranca al instante en lugar de esperar a que se cargue y decodifique.
+    function warm(centerIndex) {
+      if (items.length < 2) return;
+      [1, -1].forEach((step) => {
+        const k = (centerIndex + step + items.length) % items.length;
+        if (k === shown || ready.has(k)) return;
+        const img = makeImg(items[k]);
+        ready.set(k, img);
+        img.decode().catch(() => { /* se mostrará igualmente */ });
+      });
+    }
+
+    function updateCounter() {
       const several = items.length > 1;
       prev.hidden = next.hidden = count.hidden = !several;
       count.textContent = `${index + 1} / ${items.length}`;
     }
 
+    // Deja el escenario con una sola imagen, sin animación (al abrir y al cerrar)
+    function reset() {
+      session++;
+      busy = false;
+      running.forEach((a) => a.cancel());
+      running = [];
+      ready.clear();
+      stage.querySelectorAll('.lightbox__img').forEach((n) => { if (n !== currentImg) n.remove(); });
+    }
+
+    // Desliza de la imagen actual a la imagen "index".
+    // Si durante la animación se pulsan más flechas, no se interrumpe: al terminar
+    // se hace un nuevo deslizamiento hasta la última imagen elegida (sin saltos ni acumulaciones).
+    async function transition() {
+      if (shown === index) return;
+      busy = true;
+      const mySession = session;
+      const target = index;
+      const incoming = ready.get(target) || makeImg(items[target]);
+      ready.delete(target);
+
+      // Se espera a que la imagen esté lista para que no entre "vacía"
+      // (si ya estaba precargada, esta espera es prácticamente instantánea)
+      try { await incoming.decode(); } catch (err) { /* si falla, se muestra igualmente */ }
+      if (mySession !== session) return;            // el visor se cerró o reabrió mientras tanto
+
+      const outgoing = currentImg;
+      const from = shown;
+      shown = target;
+      warm(shown);                                   // prepara las vecinas de la nueva imagen
+
+      // Con "menos movimiento": cambio directo, sin deslizar
+      if (prefersReducedMotion() || typeof outgoing.animate !== 'function') {
+        outgoing.replaceWith(incoming);
+        currentImg = incoming;
+        busy = false;
+        if (shown !== index) transition();
+        return;
+      }
+
+      stage.append(incoming);
+      currentImg = incoming;
+
+      // Distancia: media pantalla + media imagen, para que entre y salga por completo
+      const shift = direction * (stage.clientWidth / 2 + Math.max(outgoing.offsetWidth, incoming.offsetWidth) / 2);
+      const centered = 'translate(-50%, -50%)';
+      const options = { duration: DURATION, easing: EASING };
+
+      // Siguiente: la actual sale a la izquierda y la nueva entra por la derecha (anterior: al revés)
+      const animIn = incoming.animate(
+        [{ transform: `translate(calc(-50% + ${shift}px), -50%)`, opacity: 0 },
+         { transform: centered, opacity: 1 }], options);
+      const animOut = outgoing.animate(
+        [{ transform: centered, opacity: 1 },
+         { transform: `translate(calc(-50% - ${shift}px), -50%)`, opacity: 0 }],
+        { ...options, fill: 'forwards' });
+      running = [animIn, animOut];
+
+      try { await Promise.all([animIn.finished, animOut.finished]); } catch (err) { /* cancelada */ }
+      if (mySession !== session) return;
+
+      outgoing.remove();            // al terminar solo queda la imagen activa
+      animOut.cancel();             // libera la animación (si no, la imagen quedaría "pegada" fuera de pantalla)
+      if (!ready.has(from)) ready.set(from, outgoing);   // se guarda, ya decodificada, por si se vuelve atrás
+      running = [];
+      busy = false;
+      if (shown !== index) transition();   // se pulsó otra flecha durante la animación
+    }
+
     function go(step) {
       index = (index + step + items.length) % items.length;
-      render();
+      direction = step > 0 ? 1 : -1;
+      updateCounter();
       if (onChange) onChange(index);   // mantiene sincronizada la página del proyecto
+      if (!busy) transition();
     }
 
     prev.addEventListener('click', () => go(-1));
@@ -518,14 +620,22 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(1); }
     });
 
-    box.addEventListener('close', () => img.removeAttribute('src'));
+    box.addEventListener('close', () => {
+      reset();
+      currentImg.removeAttribute('src');
+    });
 
     // list: [{ src, alt }], start: posición inicial, cb: se llama al cambiar de imagen
     return function open(list, start = 0, cb = null) {
       items = list;
       index = start;
+      shown = start;
       onChange = cb;
-      render();
+      reset();
+      currentImg.src = items[index].src;
+      currentImg.alt = items[index].alt;
+      updateCounter();
+      warm(shown);
       box.showModal();
     };
   }

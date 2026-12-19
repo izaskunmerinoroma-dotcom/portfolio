@@ -931,7 +931,20 @@ html.js .bar--animated:not(.is-filled) .bar__fill { width: 0; }
   padding: 1rem;
   cursor: zoom-out;       /* pulsar fuera de la imagen la cierra */
 }
+.lightbox { overflow: hidden; }   /* nada se sale del visor: sin barras de desplazamiento */
+
+/* Escenario a todo el tamaño del visor. Las imágenes se colocan en el centro con
+   position absolute, así que al deslizarse no cambian el tamaño ni la posición de nada. */
+.lightbox__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
 .lightbox__img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   max-width: min(92vw, 1600px);
   max-height: 88vh;
   width: auto;
@@ -941,9 +954,11 @@ html.js .bar--animated:not(.is-filled) .bar__fill { width: 0; }
   background: #fff;
   cursor: default;
   box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+  will-change: transform, opacity;
 }
 
 .lightbox__btn {
+  z-index: 2;                /* siempre por encima de las imágenes que se deslizan */
   position: absolute;
   display: grid;
   place-items: center;
@@ -964,6 +979,7 @@ html.js .bar--animated:not(.is-filled) .bar__fill { width: 0; }
 .lightbox__prev { left: clamp(0.5rem, 2vw, 1.5rem); }
 .lightbox__next { right: clamp(0.5rem, 2vw, 1.5rem); }
 .lightbox__count {
+  z-index: 2;
   position: absolute;
   bottom: 0.75rem;
   left: 50%;
